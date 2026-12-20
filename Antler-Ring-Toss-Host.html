@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鹿角套圈圈 · 主持人提示卡 | Antler Ring Toss</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15394c;background:#edf6f6;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1060px,100%);padding:0 36px 32px;margin:20px auto;background:#fff;border-radius:18px;box-shadow:0 8px 36px #15556014}
+header{display:flex;align-items:center;gap:18px;padding:24px 0 20px}svg{flex-shrink:0;width:84px}h1{font-size:clamp(24px,3vw,35px);line-height:1.3;margin:0 0 3px;letter-spacing:.02em}
+header p{margin:0;color:#bc382b;font-weight:750;font-size:16px}
+nav{display:flex;align-items:center;background:white;position:sticky;top:0;padding:8px 0;gap:4px;border-bottom:2px solid #145e5b;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:650;background:#edf5f4;border:0;border-radius:9px;color:#145e5b;min-height:40px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:#0b665d;color:white}
+.print-actions{margin-left:auto;display:flex;gap:6px}
+.print-actions button{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #b9d8d2}
+.print-actions button:hover{background:#eef7f6}
+.print-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.print-actions #foldPrint{background:#b43629;border-color:#b43629;color:#fff}
+.print-actions #foldPrint:hover{background:#95291e}
+#folded{display:none}
+section{display:grid;grid-template-columns:105px 1fr 1fr;align-items:baseline;gap:14px;padding:15px 2px;border-bottom:1px solid #d5e4e6;break-inside:avoid}
+section h2{font-size:16px;color:#12635e;font-weight:750;margin:0}section h2 i{color:#c53c32;font-style:normal;display:inline-block;width:1.8em;font-variant-numeric:tabular-nums}
+section p{margin:0;font-size:18px;line-height:1.56}section p[lang=en]{font-size:19px;line-height:1.42}
+strong{font-weight:750;color:#ae3425}em{font-weight:600;font-style:normal;font-size:.83em;color:#147268}
+em,section:nth-of-type(5) strong,section:nth-of-type(8) strong,.cue:nth-child(11) strong,.cue:nth-child(12) strong,.cue:nth-child(17) strong,.cue:nth-child(18) strong{white-space:nowrap}
+.fold-break{display:none}
+body[data-lang=zh] section [lang=en],body[data-lang=en] section [lang=zh-CN]{display:none}
+body:not([data-lang=both]) section{grid-template-columns:105px 1fr}
+body:not([data-lang=both]) section p{font-size:21px}
+@media screen and (max-width:740px){
+body{background:white}main{padding:0 17px 20px;border:none;margin:0;box-shadow:none}header{gap:11px;padding:14px 0 7px}svg{width:61px}
+header p{font-size:14px}nav{gap:5px}button{font-size:14px;padding:0 10px}
+section,body:not([data-lang=both]) section{grid-template-columns:1fr;gap:5px;padding:14px 0}
+section p[lang=en]{margin-top:2px}section h2{font-size:15px}
+.print-actions{margin:0;flex:1 0 100%;gap:5px}
+nav>button,.print-actions button{flex:1 1 auto;min-height:37px}
+.print-actions button{padding:0 5px}
+}
+@media print{
+body{background:white;color:#173442;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:none}main{margin:0;width:100%;padding:0;box-shadow:none}header{padding:0 0 3mm;border-bottom:1.5pt solid #12635e}
+h1{font-size:20pt}svg{width:16mm}header p{font-size:11pt}
+body[data-lang=both]:not(.fold-print) main{display:grid;min-height:268mm;grid-template-rows:max-content repeat(10,auto)}
+section,body:not([data-lang=both]) section{padding:2.6mm 0;gap:3mm;grid-template-columns:23mm 1fr 1fr;align-content:center}
+body:not([data-lang=both]) section{grid-template-columns:23mm 1fr}
+section h2{font-size:10.5pt}section p,section p[lang=en]{font-size:12.35pt;line-height:1.38;text-wrap:pretty}
+body:not([data-lang=both]) section p{font-size:13pt}
+body.fold-print main{display:none}
+body.fold-print #folded{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:19mm repeat(10,auto);position:relative;height:188mm;align-content:stretch;column-gap:19mm}
+#folded::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.32mm dashed #829799}
+.side-title{display:flex;align-items:center;gap:4mm;padding-bottom:3mm;border-bottom:1.5pt solid #12635e}
+.side-title svg{width:16mm}
+.side-title h2{font-size:18pt;margin:0;color:#15394c;line-height:1.16}
+.side-title p{font-size:10pt;color:#ab382d;letter-spacing:.02em;font-weight:700;margin:1mm 0 0}
+.cue{display:grid;grid-template-columns:17mm minmax(0,1fr);gap:3.4mm;align-items:center;padding:1.1mm 0;border-bottom:.28mm solid #c3d9d9}
+.cue h3{color:#12635e;text-align:center;font-size:10pt;font-weight:700;margin:0;line-height:1.15;white-space:nowrap}
+.cue h3 span{color:#bb362a;display:block;font-size:11pt;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:.45mm}
+.cue p{font-size:12.3pt;line-height:1.35;margin:0;text-wrap:balance}
+.cue[lang=en] p{font-size:11.6pt;line-height:1.3}
+.cue .fold-break{display:block;height:0}
+.cue[lang=en] h3{font-size:9.4pt}
+.cue:nth-last-child(-n+2){border-bottom:1.5pt solid #12635e}
+.cue strong{font-weight:700}
+}
+</style>
+<style id="paperSize">@page{size:A4 portrait;margin:11mm}</style>
+</head>
+<body data-lang="both"><main>
+<header>
+<svg viewBox="0 0 108 99" aria-hidden="true">
+<g fill="none" stroke="#85432e" stroke-width="8" stroke-linecap="round">
+<path d="M38 48Q24 36 25 7M25 29Q8 28 7 15M26 21Q39 21 38 10M70 48Q84 36 83 7M83 29Q100 28 101 15M82 21Q69 21 70 10"/>
+</g>
+<path d="M32 52Q19 38 5 45Q10 64 30 65M76 52Q89 38 103 45Q98 64 78 65" fill="#ec9850" stroke="#502c29" stroke-width="3"/>
+<rect x="20" y="38" width="68" height="56" rx="26" fill="#e1934b" stroke="#502c29" stroke-width="3"/>
+<rect x="19" y="40" width="70" height="13" rx="6" fill="#dc4034" stroke="#502c29" stroke-width="3"/>
+<path d="M23 46H85" stroke="#fff" stroke-width="3"/>
+<ellipse cx="54" cy="78" rx="17" ry="12" fill="#ffe0b1"/>
+<circle cx="38" cy="66" r="4" fill="#502c29"/><circle cx="70" cy="66" r="4" fill="#502c29"/>
+<path d="M48 80 Q54 88 60 80" stroke="#502c29" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="54" cy="74" rx="8" ry="6" fill="#d22d25"/>
+</svg>
+<div><h1>鹿角套圈圈</h1><p>主持人提示卡 · Antler Ring Toss</p></div>
+</header>
+<nav aria-label="选择语言和打印方式">
+<button data-show="both" aria-pressed="true">中英对照</button>
+<button data-show="zh" aria-pressed="false">中文</button>
+<button data-show="en" aria-pressed="false">English</button>
+<div class="print-actions">
+<button id="wholePrint" title="按当前语言打印，A4 竖向">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="1.8"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+<span>A4 整页打印</span></button>
+<button id="foldPrint" title="A4 横向单面打印，中英文各占一半。文字朝外，沿虚线对折。">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="1.6"/><path stroke-dasharray="2.6 2" d="M12 5v14"/><path d="M4.4 9.5h4.8M4.4 13h4.8M15 9.5h4.8M15 13h4.8"/></svg>
+<span>A4 中英对折打印</span></button>
+</div>
+</nav>
+<section><h2><i>01</i>开场</h2>
+<p>欢迎来玩鹿角套圈圈！<span class="fold-break"></span>两位“驯鹿”请就位，今天不用拉雪橇！</p>
+<p lang="en">Welcome to Antler Ring Toss! Reindeer, take your places. No sleigh to pull today!</p></section>
+<section><h2><i>02</i>准备</h2>
+<p>两队在投掷线后排好，各请一位队友戴鹿角。<span class="fold-break"></span>每队四个圈，前四位一人一个。</p>
+<p lang="en">Line up behind your team’s throwing line. One teammate wears the antlers. The first four players each get a ring.</p></section>
+<section><h2><i>03</i>投圈</h2>
+<p>每次投一个，<strong>挂稳得一分！</strong></p>
+<p lang="en">One toss per turn. If the ring stays on, <strong>that’s one point!</strong></p></section>
+<section><h2><i>04</i>取圈</h2>
+<p>套中了就取下来，没套中就捡回来。</p>
+<p lang="en">Hit or miss, go get your ring.</p></section>
+<section><h2><i>05</i>传圈</h2>
+<p>圈给谁？投圈的人先不算，从队首跟我数。<span class="fold-break"></span><strong>一、二、三、四！</strong>亲手递给第四位，自己再去队尾。</p>
+<p lang="en">Who gets it? Skip the thrower. Count from the front with me. <strong>One, two, three, four!</strong> Hand it to the fourth person, then go to the back.</p></section>
+<section><h2><i>06</i>接力</h2>
+<p>刚才一号传给五号。那二号传给谁？<span class="fold-break"></span><em>（稍停）</em>对，六号！就这样轮流来。</p>
+<p lang="en">Player 1 passed to Player 5. Who gets the next ring? <em>[Pause]</em> Yes, Player 6! Keep taking turns.</p></section>
+<section><h2><i>07</i>判分</h2>
+<p>圈弹开、掉下来，没分。脚越线了？套得再准也没分！</p>
+<p lang="en">If it bounces off or falls, no point. Step over the line? Even a perfect toss scores zero!</p></section>
+<section><h2><i>08</i>计时</h2>
+<p>本轮<strong>【一／两】分钟</strong>。两队一起开始，<span class="fold-break"></span>听到“时间到”马上停手！</p>
+<p lang="en">You have <strong>[one minute / two minutes]</strong>. Start together. When I call “Time’s up!” stop throwing!</p></section>
+<section><h2><i>09</i>胜负</h2>
+<p>得分高的队赢。打平就加赛三十秒！</p>
+<p lang="en">The higher score wins. A tie? We play for 30 more seconds!</p></section>
+<section><h2><i>10</i>开赛</h2>
+<p><strong>投一个，捡回来，传给第四位，自己去队尾！</strong><span class="fold-break"></span>准备好了吗？三、二、一，开始！</p>
+<p lang="en"><strong>Toss, retrieve, pass to the fourth player, then join the back!</strong> Ready? Three, two, one, go!</p></section>
+</main>
+<div id="folded"></div>
+<script>
+const buttons=document.querySelectorAll('[data-show]');
+document.querySelectorAll('section p:not([lang])').forEach(p=>p.lang='zh-CN');
+const names=['Welcome','Setup','Toss','Retrieve','Pass','Relay','Scoring','Timer','Winner','Start'];
+const labels=Array.from(document.querySelectorAll('h2'),h=>h.lastChild.data);
+const fold=document.querySelector('#folded');
+const languages=['zh-CN','en'];
+for(const lang of languages){
+ const title=document.createElement('div');title.className='side-title';title.lang=lang;
+ title.append(document.querySelector('header svg').cloneNode(true));
+ const words=document.createElement('div');
+ const name=document.createElement('h2'),note=document.createElement('p');
+ name.textContent=lang==='en'?'Antler Ring Toss':'鹿角套圈圈';
+ note.textContent=lang==='en'?'Christmas Relay · Host Notes':'圣诞接力赛 · 主持人提示卡';
+ words.append(name,note);title.append(words);fold.append(title)
+}
+document.querySelectorAll('main section').forEach((section,i)=>{
+ for(const lang of languages){
+  const cue=document.createElement('div'),label=document.createElement('h3'),num=document.createElement('span');
+  cue.className='cue';cue.lang=lang;
+  num.textContent=section.querySelector('i').textContent;
+  label.append(num,lang==='en'?names[i]:labels[i]);
+  cue.append(label,section.querySelector('p[lang="'+lang+'"]').cloneNode(true));
+  fold.append(cue)
+ }
+});
+const paper=document.getElementById('paperSize');
+function setFoldPrint(on){
+ document.body.classList.toggle('fold-print',on);
+ paper.textContent=on?'@page{size:A4 landscape;margin:10mm}':'@page{size:A4 portrait;margin:11mm}';
+}
+document.getElementById('foldPrint').onclick=()=>{setFoldPrint(true);window.print()};
+document.getElementById('wholePrint').onclick=()=>{setFoldPrint(false);window.print()};
+window.addEventListener('afterprint',()=>setFoldPrint(false));
+buttons.forEach(btn=>btn.onclick=()=>{
+ const lang=btn.dataset.show;
+ document.body.dataset.lang=lang;
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ document.querySelectorAll('main section h2').forEach((h,i)=>h.lastChild.data=lang==='en'?names[i]:labels[i]);
+ document.querySelector('h1').textContent=lang==='en'?'Antler Ring Toss':'鹿角套圈圈';
+ document.querySelector('header p').textContent=lang==='en'?'Christmas Relay · Host Notes':'主持人提示卡 · Antler Ring Toss';
+ document.querySelector('#wholePrint span').textContent=lang==='en'?'Print A4':'A4 整页打印';
+ document.querySelector('#foldPrint span').textContent=lang==='en'?'Print bilingual fold':'A4 中英对折打印';
+ document.getElementById('wholePrint').title=lang==='en'?'Print the current language on one portrait A4 sheet':'按当前语言打印，A4 竖向';
+ document.getElementById('foldPrint').title=lang==='en'?'Print one-sided on landscape A4. Fold on the dashed line with text facing out.':'A4 横向单面打印，中英文各占一半。文字朝外，沿虚线对折。'
+})
+</script>
+</body></html>
