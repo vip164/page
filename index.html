@@ -516,10 +516,6 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
           <span class="zh-only">今晚玩什么？<br><span class="hl">点一下<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 13 Q 42 4 88 11 T 196 8" fill="none" stroke="#e45645" stroke-width="5.5" stroke-linecap="round"/></svg></span>，就开场。</span>
           <span class="en-only" hidden>Pick a game.<br><span class="hl">Start the party.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 13 Q 42 4 88 11 T 196 8" fill="none" stroke="#e45645" stroke-width="5.5" stroke-linecap="round"/></svg></span></span>
         </h1>
-        <p class="lede">
-          <span class="zh-only"><b id="heroCountZh">三款</b>派对游戏已就位：从分队投圈、限时吸管接力到听指令拍杯，规则动画和玩法要点都收在一个页面。点开卡片，直接开场。</span>
-          <span class="en-only" hidden><b id="heroCountEn">Three</b> party games, ready to go — from team ring toss and a straw relay to a reflex cup tap. Animated rules and key cues are all in one place. Pick a card and get the party started.</span>
-        </p>
       </div>
 
       <!-- 节目单票根（数量与条目由 GAMES 自动生成） -->
@@ -1182,14 +1178,6 @@ function renderGames() {
   grid.innerHTML = GAMES.map(cardHTML).join('');
   total.textContent = pad2(n);
   count.textContent = TEXT[lang].count(n);
-
-  /* 首屏文案里的数量跟着 GAMES 自动更新 */
-  const cnNums = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
-  const enNums = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-  const heroZh = $('#heroCountZh');
-  const heroEn = $('#heroCountEn');
-  if (heroZh) heroZh.textContent = `${cnNums[n] || n}款`;
-  if (heroEn) heroEn.textContent = enNums[n] || String(n);
 
   if (list) {
     const shown = GAMES.slice(0, 3);

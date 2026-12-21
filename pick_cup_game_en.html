@@ -849,10 +849,10 @@ function cover(t) {
   }
   const reach = E(t, .85, hit);
   const leave = E(t, hit + .65, hit + 1.25);
-  const tapPose = { lh: [-54, -96], rh: [166, -268], lb: [-74, -74], rb: [116, -188], lf: [-20, 0], rf: [20, 0], lean: .085, jump: 0 };
+  const tapPose = { lh: [-64, -88], rh: [64, -236], lb: [-84, -66], rb: [90, -172], lf: [-20, 0], rf: [20, 0], lean: .035, jump: 0 };
   let pose = blendPose(POSES.stand, tapPose, reach);
   pose = blendPose(pose, POSES.stand, leave * .8);
-  kid(944, 806, 1.22, {
+  kid(1048, 806, 1.42, {
     team: 1, id: 1, pose, phase: 1.2,
     mood: dt >= 0 && dt < 1.25 ? 'happy' : 'smile',
     addJump: dt >= 0 && dt < .55 ? 10 * Math.sin(PI * seg(dt, 0, .55)) : 0
