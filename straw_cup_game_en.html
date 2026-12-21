@@ -205,6 +205,7 @@ let g = canvas.getContext('2d', {alpha:false}), T = 0, en = true;
 const W = 1600, H = 900, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos;
 const ink = '#193a4d', cream = '#fff9e7', white = '#fff', bark = '#552f2c';
 
+// 4 Christmas team palettes
 const TEAMS = [
   {c:['#ec463d','#bd2b28','#8a1f20','#ff9580'], hat:'santa',    zh:'红队', en:'Red',   laneBg:'#ffebe2'},
   {c:['#f09b24','#c47311','#854909','#ffd573'], hat:'reindeer', zh:'黄队', en:'Gold',  laneBg:'#fff5dc'},
@@ -286,6 +287,7 @@ function shadow(x, y, s = 1) {
   oval(x, y - 1, 66 * s, 9 * s, '#4e91ae2a');
 }
 
+// ---------- Winter Decorations ----------
 function snowPine(x, y, s, far = false) {
   at(x, y, s);
   const a = far ? '#81c7ca' : '#176973', b = far ? '#9bd6d4' : '#279383', c = far ? '#dbf4f4' : '#c3e7ef';
@@ -512,15 +514,17 @@ function trail(fn, k = 1, a = 1, step = 22, col = '#ea8f15') {
   end();
 }
 
-function candyStraw(x, y, len = 110, ang = 0, th = 14) {
+// ---------- Game Props: Candy-Cane Straw, Bottle/Cup, Posts, Clock ----------
+function candyStraw(x, y, len = 110, ang = 0, th = 14, anchor = 0) {
+  const x0 = -len * anchor;
   at(x, y, 1, ang);
   g.save();
-  const p = new Path2D(); p.roundRect(0, -th / 2, len, th, th / 2);
+  const p = new Path2D(); p.roundRect(x0, -th / 2, len, th, th / 2);
   g.clip(p);
-  g.fillStyle = '#fffdf8'; g.fillRect(0, -th / 2, len, th);
+  g.fillStyle = '#fffdf8'; g.fillRect(x0, -th / 2, len, th);
   g.fillStyle = '#e53e33';
   const step = th * 1.45;
-  for (let sx = -th; sx < len + th * 1.5; sx += step) {
+  for (let sx = x0 - th; sx < x0 + len + th * 1.5; sx += step) {
     const s = new Path2D();
     s.moveTo(sx, -th); s.lineTo(sx + th * .72, -th);
     s.lineTo(sx + th * .15, th); s.lineTo(sx - th * .57, th);
@@ -528,13 +532,14 @@ function candyStraw(x, y, len = 110, ang = 0, th = 14) {
   }
   g.restore();
   paint(p, null, '#8f2222', Math.max(2, th * .22));
-  line(th * .4, -th * .22, len - th * .4, -th * .22, '#ffffffbb', Math.max(1.5, th * .14));
+  line(x0 + th * .4, -th * .22, x0 + len - th * .4, -th * .22, '#ffffffbb', Math.max(1.5, th * .14));
   end();
 }
 
 function noHandsBadge(x, y, s = 1, pulse = 0) {
   at(x, y, s * (1 + .05 * sin(T * 7) * pulse));
   dot(0, 0, 50, '#fee2e2', '#dc3228', 6);
+  // Friendly cartoon mitten/hand icon inside circle
   g.save();
   g.fillStyle = '#f8c8a8'; g.strokeStyle = '#9d2520'; g.lineWidth = 4;
   const p = new Path2D();
@@ -555,49 +560,82 @@ function noHandsBadge(x, y, s = 1, pulse = 0) {
 function cupBottle(x, y, s = 1, teamIdx = 0, count = 0, showBadge = true, wobble = 0, isChamp = false) {
   const tm = TEAMS[teamIdx];
   at(x, y, s);
-  shadow(0, 0, .78);
+  shadow(0, 0, .62);
   if (isChamp) {
     const glow = g.createRadialGradient(0, -110, 20, 0, -110, 145);
     glow.addColorStop(0, '#ffdf6b99'); glow.addColorStop(1, '#ffdf6b00');
     g.fillStyle = glow; g.beginPath(); g.arc(0, -110, 145, 0, TAU); g.fill();
   }
   at(0, 0, 1, wobble);
-  box(-68, -18, 136, 20, 9, '#9f5030', ink, 4.5);
-  line(-55, -13, 55, -13, '#cf8456', 3);
 
+  // Clear narrow-neck water bottle silhouette
+  const bottlePath = new Path2D();
+  bottlePath.moveTo(-17, -176);
+  bottlePath.lineTo(-17, -152);
+  bottlePath.bezierCurveTo(-24, -142, -45, -130, -45, -114);
+  bottlePath.lineTo(-45, -88);
+  bottlePath.quadraticCurveTo(-42, -73, -42, -62);
+  bottlePath.quadraticCurveTo(-42, -50, -45, -38);
+  bottlePath.lineTo(-45, -20);
+  bottlePath.quadraticCurveTo(-45, -6, -32, -6);
+  bottlePath.lineTo(32, -6);
+  bottlePath.quadraticCurveTo(45, -6, 45, -20);
+  bottlePath.lineTo(45, -38);
+  bottlePath.quadraticCurveTo(42, -50, 42, -62);
+  bottlePath.quadraticCurveTo(42, -73, 45, -88);
+  bottlePath.lineTo(45, -114);
+  bottlePath.bezierCurveTo(45, -130, 24, -142, 17, -152);
+  bottlePath.lineTo(17, -176);
+  bottlePath.closePath();
+
+  // 1. Clear icy plastic fill
+  paint(bottlePath, '#d9f4ff5c', null, 0);
+
+  // 2. Straws visibly threaded through the narrow neck & resting at the bottom
   const vis = Math.min(count, 20);
   for (let i = 0; i < vis; i++) {
-    const spread = ((i * 37) % 15 - 7) * .042;
-    const xOff = ((i * 19) % 11 - 5) * 4.5;
-    candyStraw(xOff, -34 - (i % 3) * 8, 168 + (i % 4) * 10, -PI / 2 + spread, 11);
+    const xBot = ((i * 19) % 11 - 5) * 4.2;
+    const xNeck = ((i * 13) % 9 - 4) * 2.2;
+    const ang = Math.atan2(-162, xNeck - xBot);
+    candyStraw(xBot, -14, 228 + (i % 4) * 10, ang, 9.5, 0);
   }
 
-  const body = new Path2D();
-  body.moveTo(-54, -158);
-  body.lineTo(-60, -28);
-  body.quadraticCurveTo(-60, -14, -44, -14);
-  body.lineTo(44, -14);
-  body.quadraticCurveTo(60, -14, 60, -28);
-  body.lineTo(54, -158);
-  body.closePath();
-  paint(body, '#d6f5ff66', ink, 5.5);
+  // 3. Subtle translucent water pool at bottom clipped inside bottle
+  g.save();
+  g.clip(bottlePath);
+  g.fillStyle = '#7cd4f678';
+  g.fillRect(-50, -32, 100, 30);
+  oval(0, -32, 42, 6, '#a8e8ff8c');
+  g.restore();
 
-  oval(0, -158, 54, 15, '#eafaff88', ink, 5);
-  oval(0, -158, 43, 9, '#96d7e644');
-  path('M-41 -132 Q-45 -80 -44 -34', null, '#ffffffcc', 8);
-  dot(-39, -140, 4.5, white);
+  // 4. Subtle horizontal plastic contour ribs
+  curve(-41, -48, 0, -43, 41, -48, '#7ec4db77', 2.8);
+  curve(-41, -98, 0, -93, 41, -98, '#7ec4db77', 2.8);
+  curve(-41, -114, 0, -109, 41, -114, '#7ec4db77', 2.8);
 
-  box(-58, -96, 116, 26, 6, tm.c[0], ink, 4);
-  line(-53, -90, 53, -90, tm.c[3], 3);
+  // 5. Slim Christmas team ribbon label band & bow
+  box(-43, -84, 86, 22, 5, tm.c[0], ink, 3.5);
+  line(-39, -79, 39, -79, tm.c[3], 2.5);
   for (const j of [-1, 1]) {
-    at(0, -83, j, 0, 1);
-    path('M0 0 C-22 -24 -42 -4 -20 12 Q-6 12 0 0', '#ffda45', ink, 3.2);
+    at(0, -73, j, 0, 1);
+    path('M0 0 C-18 -20 -34 -3 -16 10 Q-5 10 0 0', '#ffda45', ink, 3);
     end();
   }
-  dot(0, -83, 8, '#ffda45', ink, 3.2);
+  dot(0, -73, 6.5, '#ffda45', ink, 2.8);
 
+  // 6. Bottle outline, threaded neck rings, glossy specular highlight & mouth rim
+  paint(bottlePath, null, ink, 5);
+  box(-20, -156, 40, 7, 3, '#c8ecf8', ink, 2.5);
+  line(-16, -164, 16, -164, '#7ec4dbcc', 2.2);
+  line(-16, -169, 16, -169, '#7ec4dbcc', 2.2);
+  path('M-34 -110 Q-38 -65 -35 -24', null, '#ffffffcc', 7);
+  curve(-30, -138, -22, -148, -16, -150, '#ffffffcc', 5);
+  dot(-32, -119, 3.6, white);
+  oval(0, -176, 17, 5, '#eafaffaa', ink, 4.2);
+
+  // 7. Winner crown
   if (isChamp) {
-    at(0, -220 + 6 * sin(T * 4), 1);
+    at(0, -238 + 6 * sin(T * 4), 1);
     path('M-34 14 L-40 -18 L-14 0 L0 -26 L14 0 L40 -18 L34 14 Z', '#ffd43b', '#8f590e', 4.5);
     dot(-14, -2, 4, '#fff9d6'); dot(0, -26, 5, '#e83e30', '#8f590e', 2); dot(14, -2, 4, '#fff9d6');
     end();
@@ -605,8 +643,8 @@ function cupBottle(x, y, s = 1, teamIdx = 0, count = 0, showBadge = true, wobble
   end();
 
   if (showBadge) {
-    box(76, -124, 82, 74, 22, isChamp ? '#ffca46' : ink, white, 5);
-    txt(String(count), 117, -87, 46, isChamp ? ink : white, 900);
+    box(64, -120, 78, 70, 22, isChamp ? '#ffca46' : ink, white, 5);
+    txt(String(count), 103, -85, 44, isChamp ? ink : white, 900);
   }
   end();
 }
@@ -670,16 +708,17 @@ function clockFace(x, y, str, stopped = false, s = 1) {
   end();
 }
 
+// ---------- Cute Storybook Animal Characters (1..8) ----------
 const animals = [
   null,
-  ['#d78b47','#b86738','#ffdea2','#895539','#532e29'],
-  ['#fffdf6','#cddfe6','#ffb6b3','#ffb4aa','#2d3d4b'],
-  ['#f47d30','#bc4c26','#ffedcf','#833d29','#542d25'],
-  ['#667996','#445477','#e3ebef','#273d57','#20304a'],
-  ['#fffdf4','#9cadbc','#fff7ed','#31415a','#182738'],
-  ['#ffbd39','#d77525','#fff1c8','#79412c','#542e26'],
-  ['#df9553','#bc6234','#ffe1ac','#aa5336','#522f2c'],
-  ['#dce8f0','#9eb6c7','#fffaf2','#678296','#263b4a']
+  ['#d78b47','#b86738','#ffdea2','#895539','#532e29'], // 1 Bear
+  ['#fffdf6','#cddfe6','#ffb6b3','#ffb4aa','#2d3d4b'], // 2 Bunny
+  ['#f47d30','#bc4c26','#ffedcf','#833d29','#542d25'], // 3 Fox
+  ['#667996','#445477','#e3ebef','#273d57','#20304a'], // 4 Husky
+  ['#fffdf4','#9cadbc','#fff7ed','#31415a','#182738'], // 5 Panda
+  ['#ffbd39','#d77525','#fff1c8','#79412c','#542e26'], // 6 Tiger
+  ['#df9553','#bc6234','#ffe1ac','#aa5336','#522f2c'], // 7 Reindeer
+  ['#dce8f0','#9eb6c7','#fffaf2','#678296','#263b4a']  // 8 Snow Owl / Cat
 ];
 
 function teamHat(hatType, c, ol) {
@@ -720,7 +759,7 @@ function teamHat(hatType, c, ol) {
   }
 }
 
-function face(id, tm, emotion = 'smile', phase = 0, tilt = 0, straw = false, strawAngle = .03, strawLen = 148, strawHighlight = 0) {
+function face(id, tm, emotion = 'smile', phase = 0, tilt = 0, straw = false, strawAngle = .03, strawLen = 195, strawHighlight = 0, strawAnchor = .5) {
   const [fur, , light, ear, ol] = animals[id];
   at(0, -181, 1, tilt);
   for (const j of [-1, 1]) {
@@ -762,30 +801,47 @@ function face(id, tm, emotion = 'smile', phase = 0, tilt = 0, straw = false, str
     else { if (id === 5) oval(x, y, 11, 14, white); oval(x, y, 8.2, 11, ol); dot(x + 2, y - 4, 2.8, white); }
     oval(x + j * 14, 29, 11.5, 6, '#ff978a', null, 0, -j * .09);
   }
-  if (id === 2) path('M1 23 Q11 19 19 23 Q14 32 10 32 Q5 31 1 23', '#df6a6a');
-  else if (id === 7 || tm.hat === 'reindeer') { oval(11, 21, 16, 11.5, '#e83b2b', ol, 3); oval(17, 17, 5, 3, white); }
-  else { oval(11, 22, id === 1 ? 13 : 11, 8.5, ol); oval(7, 19, 4, 2, white); }
 
+  const drawNose = () => {
+    if (id === 2) path('M1 23 Q11 19 19 23 Q14 32 10 32 Q5 31 1 23', '#df6a6a');
+    else if (id === 7 || tm.hat === 'reindeer') { oval(11, 21, 16, 11.5, '#e83b2b', ol, 3); oval(17, 17, 5, 3, white); }
+    else { oval(11, 22, id === 1 ? 13 : 11, 8.5, ol); oval(7, 19, 4, 2, white); }
+  };
+
+  // Mouth / POUTED "MUSTACHE" STRAW HOLD between bottom of nose & pushed-up upper lip!
   if (straw) {
-    oval(14, 38, 16, 12, '#ee7870', ol, 4);
-    line(5, 38, 22, 38, '#a43734', 3.5);
+    // 1. Pouted mouth/lower lip bulge
+    oval(11, 43, 18, 12, '#ee7c74', ol, 3.8);
+    line(2, 43, 20, 43, '#a43734', 3);
+    // Scrunched-cheek pucker arcs on left & right
+    curve(-16, 36, -12, 42, -16, 48, ol, 2.6);
+    curve(38, 36, 34, 42, 38, 48, ol, 2.6);
+    // 2. Candy-cane straw pinched horizontally/diagonally across the philtrum
+    candyStraw(11, 31, strawLen, strawAngle, 14, strawAnchor);
+    // 3. Puckered upper-lip push-up rim overlapping lower-middle of straw
+    oval(11, 36.5, 14, 6.5, '#f4958c', ol, 3);
+    // 4. Nose drawn AFTER straw so bottom of nose clearly rests ON TOP of clamped straw
+    drawNose();
+    // 5. Crisp green highlight oval around nose-and-pout pinch point
     if (strawHighlight > 0) {
       alpha(strawHighlight);
-      oval(28, 34, 26, 20, null, '#08a66e', 5);
+      oval(11, 31, 34, 21, null, '#08a66e', 5);
       end();
     }
-    candyStraw(16, 33, strawLen, strawAngle, 15);
-    oval(14, 41, 15, 8, '#f0827a', ol, 3.2);
-  } else if (emotion === 'wow') {
-    oval(11, 42, 8, 9, ol);
-  } else if (emotion === 'cheer' || emotion === 'happy') {
-    path('M-3 35 Q9 39 25 34 Q25 54 12 54 Q-2 54 -3 35', ol);
-    oval(11, 48, 7, 4, '#fc8574');
   } else {
-    line(11, 29, 11, 35, ol, 3.8);
-    path('M-5 36 Q3 45 11 35 Q20 45 27 35', null, ol, 3.8);
+    drawNose();
+    if (emotion === 'wow') {
+      oval(11, 42, 8, 9, ol);
+    } else if (emotion === 'cheer' || emotion === 'happy') {
+      path('M-3 35 Q9 39 25 34 Q25 54 12 54 Q-2 54 -3 35', ol);
+      oval(11, 48, 7, 4, '#fc8574');
+    } else {
+      line(11, 29, 11, 35, ol, 3.8);
+      path('M-5 36 Q3 45 11 35 Q20 45 27 35', null, ol, 3.8);
+    }
   }
 
+  // Team headwear band & festive hat
   path('M-88 -41 Q-3 -71 85 -45 L89 -17 Q10 -35 -87 -11 Z', tm.c[0], ol, 5);
   path('M-85 -31 Q-2 -57 85 -35', null, cream, 6);
   teamHat(tm.hat, tm.c, ol);
@@ -805,8 +861,8 @@ function arm(c, fur, ol, x, y, side, el = 0) {
 function athlete(id, x, y, s = 1, opt = {}) {
   const {
     teamIdx = 0, faceDir = 1, walk = 0, walkMix = 0, hop = 0, lean = 0, bend = 0,
-    straw = false, strawAngle = .03, strawLen = 148, strawHighlight = 0,
-    hand = [82, -74], other = [-77, -62], mood = 'smile', tip = 0, shadowOn = true
+    straw = false, strawAngle = .03, strawLen = 195, strawHighlight = 0, strawAnchor = .5,
+    hand = null, other = null, mood = 'smile', tip = 0, shadowOn = true
   } = opt;
   const tm = TEAMS[teamIdx], c = tm.c;
   const [fur, , , , ol] = animals[id];
@@ -824,19 +880,22 @@ function athlete(id, x, y, s = 1, opt = {}) {
     end();
   }
   at(0, bob + bend, 1, lean);
-  const fHand = straw ? [-94, -56 + 6 * sin(walk)] : hand;
-  const bHand = straw ? [-88, -38 - 6 * sin(walk)] : other;
+  // BOTH arms always drawn clearly! When holding straw, keep both arms low at sides/hips (hands-free!)
+  const sw = 14 * sin(walk) * walkMix;
+  const bHand = other || (straw ? [-82 - sw * .35, -42 + sw * .45] : [-77, -62]);
+  const fHand = hand  || (straw ? [82 - sw * .35, -42 - sw * .45] : [82, -74]);
   arm(c, fur, ol, bHand[0], bHand[1], -1);
   path('M-38 -121 Q-66 -103 -65 -49 Q-66 -25 -4 -26 Q59 -25 62 -44 Q66 -78 42 -119 Z', c[0], ink, 6);
   path('M-62 -54 Q2 -36 60 -55 L59 -43 Q22 -20 -62 -42 Z', c[1]);
   path('M-59 -53 Q1 -40 58 -53', null, cream, 6);
   path('M-31 -119 L0 -95 L29 -118', null, cream, 8);
   g.save(); g.scale(faceDir, 1); txt(String(id), 0, -75, 47, white, 900, 65, c[1], 3); g.restore();
-  face(id, tm, mood, id + teamIdx * 1.3, tip, straw, strawAngle, strawLen, strawHighlight);
-  if (!straw) arm(c, fur, ol, fHand[0], fHand[1], 1);
+  face(id, tm, mood, id + teamIdx * 1.3, tip, straw, strawAngle, strawLen, strawHighlight, strawAnchor);
+  arm(c, fur, ol, fHand[0], fHand[1], 1);
   end(); end();
 }
 
+// ---------- Chapters (Deterministic 74s Timeline) ----------
 const CH = [
   [0,    '吸管插杯游戏',   'Straw-in-the-Cup Relay'],
   [4.8,  '四队8人就位',    '4 Teams Line Up'],
@@ -855,6 +914,7 @@ function chapterAt(t) {
   return i;
 }
 
+// Scene 1: Cover (0..4.8s)
 function cover(t) {
   landscape(0); flakes();
   for (let i = 0; i < 2; i++) {
@@ -883,18 +943,22 @@ function cover(t) {
     star(800 + j * 695, 376, 17, '#ffba23', white, 4, T + j);
     glint(800 + j * 380, 462, 15, '#ffb016');
   }
+  // Cute mascots on cover
   athlete(2, 195, 782, 1.0, {teamIdx:3, mood:'happy', hop:Math.max(0, sin(3.5 * T)) ** 4 * 18, tip:-.06, hand:[78, -96], other:[-74, -84]});
-  athlete(1, 535, 818, 1.48, {
-    teamIdx:0, straw:true, strawAngle:.02 + .02 * sin(t * 5), strawLen:175,
+  // Hero pouted-lip mustache straw runner (BOTH arms visible!) aiming toward the clear water bottle
+  athlete(1, 525, 818, 1.48, {
+    teamIdx:0, straw:true, strawAngle:.02 + .02 * sin(t * 5), strawLen:220, strawAnchor:.5,
     lean:.05, tip:-.06, mood:'smile', hop:6 * sin(t * 3), walk:t * 6, walkMix:.55
   });
-  const ar = v => [mix(810, 1210, v), mix(595, 515, v) - 4 * 110 * v * (1 - v)];
+  // Dotted arc guiding eye from right tip of straw to narrow bottle mouth
+  const ar = v => [mix(695, 1250, v), mix(585, 540, v) - 4 * 105 * v * (1 - v)];
   trail(ar, mix(.25, 1, seg(t, 0, 2.2)), .95, 16);
   const pop = t >= 2.2;
-  cupBottle(1250, 812, 1.55, 0, pop ? 6 : 5, false, pop ? .035 * sin((t - 2.2) * 16) * (1 - E(t, 2.2, 3.0)) : 0, false);
-  if (pop) burst(1250, 515, t - 2.2, 190, 24);
-  glint(1185, 520, 18 + 6 * cos(t * 6));
-  glint(1318, 560, 13 + 5 * sin(t * 5));
+  cupBottle(1250, 812, 1.52, 0, pop ? 6 : 5, false, pop ? .035 * sin((t - 2.2) * 16) * (1 - E(t, 2.2, 3.0)) : 0, false);
+  if (pop) burst(1250, 536, t - 2.2, 185, 24);
+  glint(1198, 522, 18 + 6 * cos(t * 6));
+  glint(1306, 560, 13 + 5 * sin(t * 5));
+  // Foreground snow mounds & gifts
   path('M0 834 Q145 790 325 854 T802 877 Q1046 833 1185 873 Q1335 810 1600 833 V900 H0 Z', '#f8ffff');
   for (let i = 0; i < 9; i++) oval(i * 213 + 23, 872 + 12 * sin(i * 59), 15 + i % 4 * 6, 5, '#d2edf3');
   gift(113, 847, 1.14, '#e53e33', .075);
@@ -907,6 +971,7 @@ function cover(t) {
   }
 }
 
+// Helper for 4-lane layout geometry (Chapters 2 & 7)
 const L4_START = 752, L4_FINISH = 1358, L4_CUP = 1445;
 function laneStrip(y, tmIdx, badgeText) {
   const tm = TEAMS[tmIdx];
@@ -918,8 +983,10 @@ function laneStrip(y, tmIdx, badgeText) {
   txt(badgeText || (en ? tm.en : tm.zh), 106, y - 40, en ? 26 : 30, white, 850, 96);
 }
 
+// Scene 2: 4 Teams × 8+ Players Line Up + 10m Track (4.8..13.3s)
 function setupScene(t) {
   landscape(1); flakes();
+  // Measurement ruler for 10m track
   const ry = 252;
   line(L4_START + 12, ry, L4_FINISH - 12, ry, '#147680', 6);
   path(`M${L4_START} ${ry} L${L4_START + 22} ${ry - 12} L${L4_START + 22} ${ry + 12} Z`, '#147680');
@@ -929,10 +996,12 @@ function setupScene(t) {
   txt(L('跑道长 10m', '10m Track'), mid, ry, 28, white, 900);
 
   for (let i = 0; i < 4; i++) {
-    const y = 398 + i * 150;
+    const y = 398 + i * 150, tm = TEAMS[i];
     laneStrip(y, i);
+    // Start & finish candy markers per lane
     line(L4_START, y - 92, L4_START, y + 14, '#cc3026', 8);
     line(L4_FINISH, y - 92, L4_FINISH, y + 14, '#0f8c66', 8);
+    // 8 players queued neatly (#1 closest to 0m start line, #8 on left)
     for (let id = 1; id <= 8; id++) {
       const px = L4_START - 42 - (id - 1) * 72;
       const bounceIn = E(t, .1 + i * .12 + (8 - id) * .04, .55 + i * .12 + (8 - id) * .04);
@@ -940,13 +1009,16 @@ function setupScene(t) {
         teamIdx: i, mood: 'smile', hop: 2.5 * sin(T * 4 + id + i), shadowOn: false
       });
     }
+    // Clear narrow-neck bottle at 10m
     cupBottle(L4_CUP, y - 6, .46, i, 0, true);
   }
+  // Start / Finish pills at bottom
   box(L4_START - 62, 862, 124, 34, 12, '#cc3026', white, 3);
   txt(L('起点 0m', 'Start 0m'), L4_START, 879, 21, white, 850);
   box(L4_FINISH - 68, 862, 136, 34, 12, '#0f8c66', white, 3);
   txt(L('终点 10m', 'Finish 10m'), L4_FINISH, 879, 21, white, 850);
 
+  // Highlight bracket for 8+ players per team
   if (t > 3.6) {
     alpha(E(t, 3.6, 4.1));
     const bx1 = 178, bx2 = 720, by = 248;
@@ -962,17 +1034,21 @@ function setupScene(t) {
   else title(L('每队8人+，跑道10米', '8+ per team · 10m track'), L('尽头放置各队透明杯子，限时4分钟内比拼数量。', 'Each lane has a cup at 10m. One 4-minute timer for all.'));
 }
 
+// Scene 3: Close-up Pouted-Lip Straw Hold (13.3..21.8s)
 function lipHoldClose(t) {
   landscape(0); flakes();
+  // Ground track strip in foreground
   box(-40, 680, 1680, 190, 0, '#ffebe2bb', white, 8);
   const startPx = 560, walkProg = E(t, 4.6, 8.2);
   const px = mix(startPx, 1080, walkProg);
   startLine(560, 745, 1.05, true);
 
+  // Subtle dashed track arrows forward
   g.setLineDash([18, 16]);
   line(620, 745, 1480, 745, '#e87a68', 6);
   g.setLineDash([]);
 
+  // Big close-up athlete #1 showing authentic mustache pouted-lip hold + BOTH arms low at sides!
   const stepUp = E(t, 0, 1.0);
   const clamping = t >= .8;
   const strawWob = walkProg > 0 ? .06 * sin(t * 14) : .02 * sin(t * 4);
@@ -980,7 +1056,8 @@ function lipHoldClose(t) {
     teamIdx: 0,
     straw: clamping,
     strawAngle: strawWob,
-    strawLen: 165,
+    strawLen: 230,
+    strawAnchor: .5,
     strawHighlight: E(t, 1.2, 1.8) * (1 - E(t, 4.5, 5.2)),
     lean: walkProg > 0 ? .09 : .02,
     walk: walkProg * 20,
@@ -989,15 +1066,16 @@ function lipHoldClose(t) {
     mood: 'smile'
   });
 
+  // Floating callout tags
   if (t > 1.2 && t < 5.6) {
     alpha(E(t, 1.2, 1.6) * (1 - E(t, 5.1, 5.6)));
-    tag(px + 285, 355, L('撅嘴夹住吸管！', 'Hold with pouted lips!'), '#08795f', 30, 1);
+    tag(px + (en ? 365 : 285), 355, L('撅嘴夹住吸管！', 'Hold with pouted lips!'), '#08795f', 30, 1);
     end();
   }
   if (t > 2.2) {
     alpha(E(t, 2.2, 2.65));
-    noHandsBadge(px - 220, 470, 1.15, 1);
-    tag(px - 220, 565, L('双手不可扶', 'No hands!'), '#cc3026', 28, 0);
+    noHandsBadge(px - 275, 470, 1.12, 1);
+    tag(px - 275, 565, L('双手不可扶', 'No hands!'), '#cc3026', 28, 0);
     end();
   }
 
@@ -1005,48 +1083,62 @@ function lipHoldClose(t) {
   else title(L('双手放背后，向前冲！', 'Keep hands away and go!'), L('准备就绪后通过 10 米跑道，奔向终点杯子。', 'Run carefully down the 10m track toward your team cup.'));
 }
 
+// Scene 4: Run 10m & Insert Into Narrow-Neck Bottle (21.8..30.0s, bottle 100% unobstructed!)
 function insertScene(t) {
   landscape(0); flakes();
   box(-40, 680, 1680, 190, 0, '#ffebe2bb', white, 8);
-  finishLine(1040, 745, 1.0, true);
+  const bX = 1140, bY = 766, bS = 1.00;
+  const mouthY = bY - 176 * bS; // 590
+  finishLine(1058, 748, .85, true);
 
-  const run = E(t, 0, 3.0), leanIn = E(t, 3.0, 4.0) * (1 - E(t, 5.0, 5.8));
+  const run = E(t, 0, 2.9), leanIn = E(t, 2.9, 3.85) * (1 - E(t, 5.05, 5.8));
   const released = t >= 4.25;
-  const px = mix(340, 965, run);
+  const px = mix(300, 925, run);
   const cupCount = released && t >= 4.78 ? 1 : 0;
   const dropP = seg(t, 4.25, 4.78);
   const hitDt = t - 4.78;
 
-  cupBottle(1235, 748, 1.48, 0, cupCount, true, hitDt > 0 && hitDt < .8 ? .04 * sin(hitDt * 18) * (1 - hitDt / .8) : 0);
+  // Clear narrow-neck water bottle standing unobstructed well to the right of Bear #1
+  cupBottle(bX, bY, bS, 0, cupCount, true, hitDt > 0 && hitDt < .8 ? .04 * sin(hitDt * 18) * (1 - hitDt / .8) : 0);
 
-  athlete(1, px, 748, 1.52, {
+  // Arms stay clearly visible and tucked gently low while leaning so they never cover the bottle
+  const armHand = cupCount ? [66, -138] : (leanIn > 0 ? [mix(82, 38, leanIn), mix(-42, -36, leanIn)] : null);
+  const armOther = cupCount ? [-84, -126] : (leanIn > 0 ? [mix(-82, -94, leanIn), mix(-42, -46, leanIn)] : null);
+
+  // Runner #1 stops cleanly left of bottle & finish line, leaning forward to aim straight into mouth
+  athlete(1, px, 748, 1.50, {
     teamIdx: 0,
     straw: !released,
-    strawAngle: mix(.03, .55, leanIn),
-    strawLen: 155,
-    lean: .12 * run * (1 - leanIn) + .30 * leanIn,
-    bend: 26 * leanIn,
+    strawAnchor: mix(.5, .26, leanIn),
+    strawAngle: mix(.02, -.06, leanIn),
+    strawLen: mix(210, 148, leanIn),
+    lean: .08 * run * (1 - leanIn) + .24 * leanIn,
+    tip: .24 * leanIn,
+    bend: 0,
     walk: run * 18,
     walkMix: Math.min(1, sin(run * PI) * 4),
     mood: cupCount ? 'happy' : 'smile',
-    hand: [96, -120],
-    other: [-82, -74]
+    hand: armHand,
+    other: armOther
   });
 
+  // Animated straw sliding seamlessly down into the narrow bottle mouth (drawn clear on top!)
   if (released && t < 4.78) {
-    const sy = mix(465, 560, dropP * dropP);
-    const sx = mix(1210, 1235, dropP);
-    candyStraw(sx, sy, 130, mix(.55, -PI / 2, dropP), 13);
+    const tipX = bX;
+    const tipY = mix(mouthY - 2, bY - 18, dropP * dropP);
+    const dropAng = mix(0.42 - PI, -PI / 2, E(dropP, 0, .55));
+    candyStraw(tipX, tipY, 195, dropAng, 10, 0);
   }
   if (cupCount) {
-    burst(1235, 505, hitDt, 155, 22);
-    scorePop(1320, 395, hitDt, true, .96);
+    burst(bX, mouthY, hitDt, 145, 20);
+    scorePop(1280, 440, hitDt, true, .96);
   }
 
-  if (t < 4.6) title(L('到达 10m，对准插杯', 'Insert into the cup at 10m'), L('俯身松开嘴唇，把吸管稳稳放进终点杯子中。', 'Lean over the bottle mouth and drop the straw straight in.'));
+  if (t < 4.6) title(L('到达 10m，对准插杯', 'Insert into the cup at 10m'), L('俯身松开嘴唇，把吸管稳稳放进终点瓶口中。', 'Lean over the bottle mouth and drop the straw straight in.'));
   else title(L('成功入杯，计 1 根！', 'Inside the cup: +1 straw!'), L('放进去以后别忘了，要立刻跑回起点交接！', 'Great! Next, run all the way back to the start line.'));
 }
 
+// Scene 5: Return to Start & Relay Handoff (30.0..39.2s)
 function returnRelay(t) {
   landscape(1); flakes();
   const y = 695;
@@ -1058,12 +1150,14 @@ function returnRelay(t) {
   finishLine(1340, y, .86, true);
   cupBottle(1462, y, .72, 0, 1, true);
 
+  // Timeline: 0..4.2 (#1 returns 10m->0m), 4.2..9.2 (#2 goes out, #1 arcs to back behind #8, #3..#8 shift forward)
   const retP = E(t, .4, 4.2);
   const handoff = 4.2;
   const shiftP = E(t, handoff + .2, handoff + 1.8);
   const p2Go = E(t, handoff + .25, 9.0);
   const arcP = E(t, handoff + .1, handoff + 3.2);
 
+  // Queued players #3..#8 shift forward by 1 slot after handoff
   for (let i = 0; i < 6; i++) {
     const id = 3 + i;
     const slotFrom = 1 + i, slotTo = i;
@@ -1071,24 +1165,27 @@ function returnRelay(t) {
     athlete(id, x, y, .58, {teamIdx:0, mood:'smile', walk:shiftP * 10, walkMix:sin(shiftP * PI)});
   }
 
+  // Player #2 waits behind 0m until handoff, THEN clamps straw & runs right!
   if (t < handoff + .1) {
     athlete(2, 708, y, .60, {teamIdx:0, mood:'smile', hop:3 * sin(T * 5)});
     if (t < handoff) tag(708, y - 210, L('等 #1 返回才能跑', 'Wait for #1'), '#193a4d', 25, 1);
   } else {
     const p2x = mix(708, 1280, p2Go);
     athlete(2, p2x, y, .64, {
-      teamIdx:0, straw:true, strawLen:118, strawAngle:.05 * sin(t * 14),
+      teamIdx:0, straw:true, strawLen:185, strawAnchor:.5, strawAngle:.05 * sin(t * 14),
       lean:.08, walk:p2Go * 24, walkMix:1, mood:'smile'
     });
     tag(p2x, y - 220, L('#2 接力出发！', '#2 goes next!'), '#08795f', 26, 1);
   }
 
+  // Player #1 returns 10m -> 0m, then arcs smoothly behind queue to tail behind #8
   if (t < handoff) {
     const p1x = mix(1320, 775, retP);
     athlete(1, p1x, y, .64, {
       teamIdx:0, faceDir:-1, walk:retP * 26, walkMix:sin(retP * PI),
       mood:'happy', hand:[86, -102], other:[-78, -68]
     });
+    // Green return guide arrow above #1
     if (t > .6 && t < 4.0) {
       const ax = p1x + 80;
       line(ax + 120, y - 160, ax, y - 160, '#0f8c66', 10);
@@ -1096,6 +1193,7 @@ function returnRelay(t) {
       txt(L('先跑回起点 0m', 'Run back to 0m'), ax + 68, y - 196, 26, '#08795f', 850);
     }
   } else {
+    // Dashed loop arrow to tail behind #8
     g.setLineDash([12, 10]);
     curve(756, y + 18, 430, y + 150, 152, y + 18, '#0f8c66', 6);
     g.setLineDash([]);
@@ -1108,6 +1206,7 @@ function returnRelay(t) {
     tag(430, y + 130, L('#1 排到队尾等待下一轮', '#1 joins back of queue'), '#08795f', 24, 0);
   }
 
+  // Golden handoff ring flash at 0m
   if (t >= handoff && t < handoff + 1.0) {
     const k = seg(t, handoff, handoff + 1.0);
     alpha(1 - k);
@@ -1120,6 +1219,7 @@ function returnRelay(t) {
   else title(L('#2 出发，#1 排到队尾', '#2 starts, #1 joins the back'), L('所有队员循环接力，直到 4 分钟结束。', 'Keep cycling through the queue until 4 minutes are up.'));
 }
 
+// Scene 6: Straw Drop Rule (39.2..50.4s)
 function dropRule(t) {
   landscape(1); flakes();
   const y = 695;
@@ -1131,6 +1231,7 @@ function dropRule(t) {
   finishLine(1340, y, .86, true);
   cupBottle(1462, y, .72, 1, 1, true);
 
+  // Phase timings: 0..2.2 run out -> 2.2 straw drops at ~5m -> 3.8..7.0 #2 runs back empty-handed -> 7.0..11.2 #3 starts fresh, #2 loops behind queue!
   const dropT = 2.2, backStart = 3.6, handoff = 7.0;
   const runOut = E(t, 0, dropT);
   const dropP = seg(t, dropT, dropT + .75);
@@ -1139,6 +1240,7 @@ function dropRule(t) {
   const arcP = E(t, handoff + .1, handoff + 3.0);
   const p3Go = E(t, handoff + .2, 11.0);
 
+  // Queue: #3..#8 and #1 already at the tail (showing cyclic order: 3,4,5,6,7,8,1)
   const queueIds = [4, 5, 6, 7, 8, 1];
   for (let i = 0; i < queueIds.length; i++) {
     const slotFrom = 1 + i, slotTo = i;
@@ -1146,6 +1248,7 @@ function dropRule(t) {
     athlete(queueIds[i], x, y, .57, {teamIdx:1, mood:'smile', walk:shiftP * 10, walkMix:sin(shiftP * PI)});
   }
 
+  // Dropped straw sitting on the 5m mark after dropT
   if (t >= dropT) {
     const sx = mix(1082, 1110, dropP);
     const sy = t < dropT + .75
@@ -1161,21 +1264,23 @@ function dropRule(t) {
     }
   }
 
+  // #3 waits behind 0m then continues immediately with fresh straw!
   if (t < handoff + .1) {
     athlete(3, 708, y, .60, {teamIdx:1, mood:'smile', hop:2.5 * sin(T * 5)});
   } else {
     const p3x = mix(708, 1255, p3Go);
     athlete(3, p3x, y, .64, {
-      teamIdx:1, straw:true, strawLen:118, strawAngle:.04 * sin(t * 14),
+      teamIdx:1, straw:true, strawLen:185, strawAnchor:.5, strawAngle:.04 * sin(t * 14),
       lean:.08, walk:p3Go * 24, walkMix:1, mood:'smile'
     });
     tag(p3x, y - 220, L('换 #3 夹新吸管继续！', '#3 continues with fresh straw!'), '#08795f', 24, 1);
   }
 
+  // #2 runs out, drops, jogs back empty-handed, joins tail behind #1
   if (t < backStart) {
     const p2x = mix(758, 1020, runOut);
     athlete(2, p2x, y, .64, {
-      teamIdx:1, straw:t < dropT, strawLen:118, strawAngle:.14 * sin(t * 18),
+      teamIdx:1, straw:t < dropT, strawLen:185, strawAnchor:.5, strawAngle:.14 * sin(t * 18),
       walk:runOut * 16, walkMix:t < dropT ? 1 : 0,
       mood:t >= dropT ? 'wow' : 'smile',
       tip:t >= dropT ? -.12 : 0
@@ -1205,10 +1310,12 @@ function dropRule(t) {
   else title(L('排入队尾，下位继续', 'Join the back · next player goes'), L('掉落者排在最后等待下一次轮流，#3 立即继续。', '#2 waits at the back while #3 continues immediately.'));
 }
 
+// Scene 7: 4-Minute Simultaneous Race (50.4..60.0s)
 function raceScene(t) {
   landscape(1); flakes();
   const stop = t >= 7.6;
   const activeT = Math.min(t, 7.6);
+  // Display clock: first 2.6s show 4:00 rule, then final countdown 0:04 -> 0:00
   let clockStr = '4:00';
   if (t >= 2.6) {
     const rem = Math.max(0, Math.ceil((7.6 - t) * .8));
@@ -1218,28 +1325,31 @@ function raceScene(t) {
 
   const speeds = [.44, .50, .39, .46];
   const baseScores = [13, 14, 12, 13];
-  const finalBonus = [3, 4, 2, 2];
+  const finalBonus = [3, 4, 2, 2]; // Final totals: Red 16, Gold 18, Green 14, Blue 15
 
   for (let i = 0; i < 4; i++) {
-    const y = 398 + i * 150;
+    const y = 398 + i * 150, tm = TEAMS[i];
     laneStrip(y, i);
     line(L4_START, y - 92, L4_START, y + 14, '#cc3026', 7);
     line(L4_FINISH, y - 92, L4_FINISH, y + 14, '#0f8c66', 7);
 
+    // Deterministic cycling runners per lane
     const sp = speeds[i];
     const phase = (activeT * sp + i * .27);
     const cycle = Math.floor(phase);
-    const frac = phase - cycle;
+    const frac = phase - cycle; // 0..0.55 run out with straw, 0.55..1.0 return empty
     const isDropLane = (i === 2 && cycle === 1 && frac > .32 && frac < .92);
     const add = Math.min(finalBonus[i], Math.floor((activeT / 7.6) * (finalBonus[i] + .4)));
     const curScore = baseScores[i] + add;
 
+    // 7 queued teammates waiting
     for (let s = 0; s < 7; s++) {
       const pid = ((cycle + s + 1) % 8) + 1;
       const px = L4_START - 42 - s * 72;
       athlete(pid, px, y + 1, .31, {teamIdx:i, mood:'smile', hop:stop ? 0 : 2 * sin(T * 5 + s + i), shadowOn:false});
     }
 
+    // Active runner
     const runId = (cycle % 8) + 1;
     let rx, dir = 1, hasStraw = true, mood = 'smile';
     if (isDropLane) {
@@ -1258,7 +1368,7 @@ function raceScene(t) {
       dir = -1; hasStraw = false; mood = 'happy';
     }
     athlete(runId, rx, y + 1, .34, {
-      teamIdx:i, faceDir:dir, straw:hasStraw, strawLen:78,
+      teamIdx:i, faceDir:dir, straw:hasStraw, strawLen:155, strawAnchor:.5,
       walk:stop ? 0 : activeT * 18, walkMix:stop ? 0 : 1, mood, shadowOn:false
     });
 
@@ -1271,6 +1381,7 @@ function raceScene(t) {
   else title(L('时间到，立即停手！', 'Time’s up! Stop!'), L('立刻停止操作，清点各队杯子里的吸管数量。', 'Everyone freezes. Count the straws inside each cup!'));
 }
 
+// Scene 8: Winner Trophy & 4-Team Final Scores (60.0..66.8s)
 function trophy(x, y, s) {
   at(x, y, s);
   for (const j of [-1, 1]) {
@@ -1330,6 +1441,7 @@ function results(t) {
   glint(698, 608, 15 + 6 * sin(t * 4));
 }
 
+// Scene 9: Four-Step Recap Medallions (66.8..74.0s)
 function recap(t) {
   landscape(0); flakes();
   title(L('记住这四步，就能开赛！', 'Four steps for every turn'), L('4 分钟内瓶子中吸管最多的队伍赢得圣诞冠军！', 'Most straws in the cup after 4 minutes wins the trophy!'));
@@ -1344,14 +1456,14 @@ function recap(t) {
     dot(0, -8, 168, active ? '#fff1b9' : '#f7fdfe', active ? '#ffb21b' : white, 9);
     const p = .5 + .5 * sin(t * 4);
     if (i === 0) {
-      athlete(1, -24, 96, .76, {teamIdx:0, straw:true, strawLen:112, strawAngle:.03, shadowOn:false});
-      noHandsBadge(86, 52, .56, 0);
+      athlete(1, -24, 96, .76, {teamIdx:0, straw:true, strawLen:195, strawAnchor:.5, strawAngle:.03, shadowOn:false});
+      noHandsBadge(94, 58, .54, 0);
     } else if (i === 1) {
-      athlete(1, -56, 86, .58, {teamIdx:0, straw:true, strawLen:96, strawAngle:.38, lean:.22, shadowOn:false});
-      cupBottle(76, 86, .56, 0, 3, false);
-      glint(76, -12 - p * 16, 15);
+      athlete(1, -46, 80, .68, {teamIdx:0, straw:true, strawLen:150, strawAnchor:.25, strawAngle:.26, lean:.12, tip:.14, shadowOn:false});
+      cupBottle(66, 104, .42, 0, 3, false);
+      glint(66, 16 - p * 12, 13);
     } else if (i === 2) {
-      athlete(2, -78, 86, .52, {teamIdx:0, straw:true, strawLen:82, shadowOn:false});
+      athlete(2, -78, 86, .52, {teamIdx:0, straw:true, strawLen:155, strawAnchor:.5, shadowOn:false});
       athlete(1, 78, 86, .52, {teamIdx:0, faceDir:-1, walk:t * 10, walkMix:.8, mood:'happy', shadowOn:false});
       path('M64 -82 L-30 -82 M-14 -96 L-32 -82 L-14 -68', null, '#0f8c66', 10);
     } else {
@@ -1377,6 +1489,7 @@ function paintFilm(sec) {
   [cover, setupScene, lipHoldClose, insertScene, returnRelay, dropRule, raceScene, results, recap][i](t);
 }
 
+// ---------- Cinema Video Player Controls ----------
 const $ = n => document.getElementById(n);
 const ui = $('player'), scr = $('screen'), nav = $('chapterMenu');
 const icons = {
