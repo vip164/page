@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>捡杯杯 · 反应力接力赛</title>
+<meta name="description" content="捡杯杯规则动画：4 大组 × 8 小组听口令做动作，只有听到 cup 才拍杯，拍完击掌再排到队尾，做错留在台上重来一轮，拍杯次数最多的队伍获胜。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23173247'/%3E%3Cpath d='M9 11h14l-2 15H11z' fill='%23ef4d3f' stroke='%23fff6e3' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 14v8M12.5 16l7 4M19.5 16l-7 4' stroke='%23fff6e3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{
+  --night:#123043;
+  --snow:#f6f2e6;
+  --accent:#ffca46;
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",Arial,sans-serif;
+  color:var(--snow);
+  background:radial-gradient(ellipse at top,#1f4b5d,#081b27 88%);
+  overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{display:flex;align-items:center;justify-content:center;gap:.5em;background:none;border:0;padding:0;white-space:nowrap;font-weight:650;letter-spacing:.01em}
+button:focus-visible,input:focus-visible,.screen:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:hover{color:#fff;background:#ffffff1a}
+button:active{transform:translateY(1px)}
+button[disabled]{opacity:.34;cursor:default}
+button[hidden],[hidden]{display:none!important}
+svg{display:block;flex:none;width:1.34em;height:1.34em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.player{
+  position:relative;
+  width:min(calc(100vw - 44px),calc((100vh - 120px)*1.777778),2048px);
+  width:min(calc(100vw - 44px),calc((100dvh - 120px)*1.777778),2048px);
+  box-shadow:0 22px 80px #00121c88;
+  border-radius:21px;
+  background:var(--night);
+  user-select:none;
+  -webkit-user-select:none;
+}
+.screen{position:relative;aspect-ratio:16/9;cursor:pointer;border-radius:20px 20px 0 0;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#start{
+  position:absolute;bottom:6.3%;left:50%;
+  font-size:clamp(15px,min(2.1vw,3.4vh),36px);
+  background:#df4739;color:white;border-radius:100px;
+  box-shadow:0 .15em 0 #9f2d25,0 10px 24px #38201238;
+  border:.13em solid #fffaf1;transform:translateX(-50%);
+  padding:.48em 1.15em .52em;font-weight:750;gap:.32em;
+}
+#start svg{width:1.03em;height:1.03em}
+#start:hover{background:#ee5647}
+#start:active{transform:translate(-50%,3px)}
+.controls{position:relative;padding:0 17px 11px;transition:opacity .2s;z-index:5}
+.track{position:relative;height:22px;margin:0 8px;display:grid;align-items:center}
+#seek{margin:0;position:absolute;top:0;left:0;z-index:3;appearance:none;background:none;width:100%;height:100%;border-radius:8px}
+#seek::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:100%;background:var(--accent);border:2px solid var(--night);box-shadow:0 0 0 1px #ffffff22}
+#seek::-moz-range-thumb{width:13px;height:13px;border-radius:100%;background:var(--accent);border:2px solid var(--night)}
+.bar{width:100%;height:5px;display:flex;gap:4px;background:transparent}
+.bar span{flex-grow:1;border-radius:4px;background:#426174;overflow:hidden}
+.bar i{background:var(--accent);display:block;height:100%;width:0%}
+.row{display:flex;align-items:center;gap:5px;font-size:16px}
+.row button{border-radius:10px;height:43px;min-width:42px;padding:0 10px}
+.row .icon{padding:0 8px;font-size:18px}
+#play{border-radius:50%;width:43px;background:var(--accent);color:var(--night)}
+#play:hover{background:#ffdc76;color:var(--night)}
+.timer{font-variant-numeric:tabular-nums;text-align:center;font-size:15px;font-weight:600;margin:0 12px;white-space:nowrap}
+.timer .total{color:#b5ccd6}
+.flex{flex:1}
+#steps{overflow:hidden;max-width:30%}
+#steps b{overflow:hidden;text-overflow:ellipsis;font-weight:650}
+#stepMode[aria-pressed=true]{background:#265269;color:var(--accent)}
+#speeds{font-variant-numeric:tabular-nums;padding:0 8px;min-width:61px}
+#chapterMenu{
+  position:absolute;bottom:calc(100% + 6px);left:14%;
+  min-width:min(330px,91vw);max-height:min(66vh,590px);padding:9px;
+  background:#0e2b3dfa;box-shadow:0 14px 50px #00162955;
+  border:1px solid #ffffff33;border-radius:16px;overflow:auto;overscroll-behavior:contain;
+}
+#chapterMenu button{width:100%;justify-content:start;border-radius:9px;padding:11px 14px;gap:18px;font-size:16px}
+#chapterMenu button span{font-size:14px;color:#b5ccd6;font-variant-numeric:tabular-nums}
+#chapterMenu button[aria-current]{background:#ffffff1a;color:var(--accent)}
+.hint{
+  position:absolute;bottom:13px;left:50%;transform:translateX(-50%);
+  padding:.55em 1em;background:#102f40ec;border-radius:13px;white-space:nowrap;
+  font-size:clamp(14px,1.35vw,22px);color:#fff;box-shadow:0 6px 14px #17294222;pointer-events:none;max-width:96%;
+}
+.sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px}
+.player.full{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:#071925;display:grid;place-items:center;border-radius:0}
+.full .screen{border-radius:0;width:min(100vw,177.778dvh)}
+.full .controls{position:absolute;bottom:0;width:100%;padding:25px 22px 12px;background:linear-gradient(transparent,#061a27ee 36%);z-index:5}
+.full .hint{bottom:105px}
+.full.idle .controls{opacity:0;pointer-events:none}
+.full.idle,.full.idle .screen{cursor:none}
+@media(max-width:1050px){
+  .row{gap:2px;font-size:15px}
+  .row button{min-width:36px;padding:0 7px}
+  .row .icon{padding:0 6px}
+  .timer{margin:0 6px}
+  .player{width:min(calc(100vw - 24px),calc((100dvh - 100px)*1.777778))}
+  .controls{padding:0 10px 9px}
+}
+@media(max-width:840px),(max-height:530px){
+  .player{width:min(100vw,calc((100dvh - 78px)*1.777778));border-radius:0}
+  .screen{border-radius:0}
+  #stepMode b,#steps b{display:none}
+  .row{gap:0}
+  .timer{font-size:14px}
+  #chapterMenu{left:10px}
+  .controls{padding:0 8px 7px}
+  .full .controls{padding:12px 8px 6px}
+  .row button{height:38px;min-width:35px}
+  .row .icon{font-size:16px}
+  #play{height:38px;width:38px}
+  #speeds{min-width:50px;font-size:14px;padding:0 5px}
+}
+@media(max-width:555px) and (orientation:portrait){
+  .player{width:100vw}
+  .controls{padding:0 6px 8px}
+  .row{flex-wrap:wrap;justify-content:center;column-gap:5px}
+  .flex{flex-basis:100%;height:4px;order:1}
+  #steps{order:2;max-width:55%}
+  #stepMode{order:3}
+  #steps b,#stepMode b{display:block;font-size:14px}
+  #steps svg,#stepMode svg{width:17px}
+  #steps b{max-width:35vw}
+  #start{font-size:14px;bottom:5%}
+  .row button,.row .icon{min-width:29px;padding:0 4px}
+  #lang svg{display:none}
+  .timer{margin:0 3px;font-size:13px}
+  #chapterMenu{bottom:50px;max-height:51vh}
+  .full .controls{bottom:10%}
+  .full .hint{bottom:10px}
+}
+@media(max-width:400px){.timer .total{display:none}.row{column-gap:3px}}
+@media(max-height:470px) and (orientation:landscape){
+  .player{width:min(100vw,177.778dvh);position:relative}
+  .player .controls{position:absolute;bottom:0;width:100%;background:#0b2635ef;padding:0 7px 3px}
+  .track{height:18px}
+  .idle .controls{opacity:0;pointer-events:none}
+  #start{bottom:19%}
+  #chapterMenu{max-height:65vh}
+  .hint{bottom:65px}
+}
+</style>
+</head>
+<body>
+<main class="player" id="player">
+ <div class="screen" id="screen" tabindex="0" role="group">
+  <canvas id="movie" width="1920" height="1080" role="img"></canvas>
+  <button id="start"></button>
+  <div class="hint" id="hint" hidden></div>
+ </div>
+ <div class="controls" id="controls">
+  <div class="track"><div class="bar" aria-hidden="true" id="bar"></div><input type="range" id="seek" min="0" max="86" value="0" step="0.01"></div>
+  <div class="row">
+   <button class="icon" id="prev"></button><button class="icon" id="play"></button><button class="icon" id="next"></button>
+   <button class="icon" id="again"></button>
+   <div class="timer"><span id="now">0:00</span><span class="total" id="total"> / 1:26</span></div>
+   <button id="steps" aria-expanded="false" aria-controls="chapterMenu"></button>
+   <div class="flex"></div>
+   <button id="stepMode" aria-pressed="true"></button><button id="speeds">1×</button><button id="lang"></button><button class="icon" id="fullscreen"></button>
+  </div>
+  <nav id="chapterMenu" hidden></nav>
+ </div>
+ <div class="sr-only" id="reading" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+
+/* ============================================================
+   捡杯杯 · 规则动画
+   流程：听口令 → 只有 cup 才拍杯 → 击掌并排到队尾 → 做错重来 → 计分获胜
+   ============================================================ */
+const canvas = document.getElementById('movie');
+let g = canvas.getContext('2d', { alpha: false });
+let T = 0, en = document.documentElement.lang === 'en';
+const W = 1600, H = 900, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos;
+const ink = '#173247', dark = '#0f2637', cream = '#fff6e3', white = '#fffdf7';
+const HOST_COLORS = ['#ffc63a', '#e39a17', '#9b640b', '#fff1b8'];
+
+const TEAMS = [
+  { c: ['#ec4a3d', '#bf2d29', '#8e2024', '#ff9a84'], zh: '红队', en: 'Red',   soft: '#ffe9e3' },
+  { c: ['#f2a322', '#c87810', '#8f500c', '#ffd57a'], zh: '黄队', en: 'Gold',  soft: '#fff1d2' },
+  { c: ['#16a075', '#0e7858', '#0a503e', '#79e2ba'], zh: '绿队', en: 'Green', soft: '#e1f6ec' },
+  { c: ['#2b8dde', '#1c66ae', '#144877', '#84d3ff'], zh: '蓝队', en: 'Blue',  soft: '#e2f2ff' }
+];
+const CMD_ZH = { knee: '膝盖', shoulder: '肩膀', head: '头', jump: '跳', arm: '手臂', leg: '腿', foot: '脚', cup: '杯子' };
+
+const L = (zh, eng) => en ? eng : zh;
+const mix = (a, b, v) => a + (b - a) * v;
+const sat = n => Math.max(0, Math.min(1, n));
+const seg = (x, a, b) => sat((x - a) / (b - a));
+const smooth = x => x * x * (3 - 2 * x);
+const E = (x, a, b) => smooth(seg(x, a, b));
+const bounce = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+
+/* ---------- 基础绘制工具 ---------- */
+function at(x, y, sca = 1, ang = 0, sy = sca) {
+  g.save(); g.translate(x, y); if (ang) g.rotate(ang); g.scale(sca, sy);
+}
+function end() { g.restore(); }
+function alpha(v) { g.save(); g.globalAlpha *= sat(v); }
+function paint(p, f, s, w) {
+  if (f) { g.fillStyle = f; g.fill(p); }
+  if (s) { g.lineWidth = w; g.strokeStyle = s; g.stroke(p); }
+}
+const paths = new Map();
+function path(d, f, s, w = 5) {
+  if (!paths.has(d)) paths.set(d, new Path2D(d));
+  paint(paths.get(d), f, s, w);
+}
+function oval(x, y, rx, ry, f, s, w = 4, a = 0) {
+  const p = new Path2D(); p.ellipse(x, y, rx, ry, a, 0, TAU); paint(p, f, s, w);
+}
+function dot(x, y, r, f, s, w = 4) { oval(x, y, r, r, f, s, w); }
+function box(x, y, ww, hh, r, f, s, w = 4) {
+  const rad = Math.max(0, Math.min(r, ww / 2, hh / 2));
+  const p = new Path2D(); p.roundRect(x, y, ww, hh, rad); paint(p, f, s, w);
+}
+function line(x1, y1, x2, y2, c, w) {
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke();
+}
+function curve(x, y, cx, cy, u, v, c, w) {
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(cx, cy, u, v); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke();
+}
+function gradient(y, z, ...cs) {
+  const a = g.createLinearGradient(0, y, 0, z);
+  cs.forEach((c, i) => a.addColorStop(i / (cs.length - 1), c));
+  return a;
+}
+function font(sz, w = 800) {
+  return w + ' ' + sz + 'px ' + (en
+    ? '"Arial Rounded MT Bold","Segoe UI",Verdana,Arial,sans-serif'
+    : '"PingFang SC","Noto Sans SC","Microsoft YaHei","Heiti SC",sans-serif');
+}
+function txt(t, x, y, sz, c = ink, w = 800, max = 1600, stroke = '', sw = 0, align = 'center') {
+  g.save(); g.font = font(sz, w); g.textAlign = align; g.textBaseline = 'alphabetic';
+  const m = g.measureText(t);
+  const base = y + ((m.actualBoundingBoxAscent || sz * 0.72) - (m.actualBoundingBoxDescent || sz * 0.14)) / 2;
+  if (stroke) { g.lineJoin = 'round'; g.lineWidth = sw; g.strokeStyle = stroke; g.strokeText(t, x, base, max); }
+  g.fillStyle = c; g.fillText(t, x, base, max); g.restore();
+}
+function star(x, y, r, c, s, w = 3, rot = 0, n = 5) {
+  const p = new Path2D();
+  for (let i = 0; i < n * 2; i++) {
+    const a = rot - PI / 2 + i * PI / n, rr = r * (i % 2 ? .52 : 1);
+    p.lineTo(x + cos(a) * rr, y + sin(a) * rr);
+  }
+  p.closePath(); paint(p, c, s, w);
+}
+function glint(x, y, r, c = '#ffca46') {
+  if (r <= 0) return;
+  at(x, y, r / 20);
+  path('M0 -22 Q3 -3 17 0 Q3 3 0 22 Q-3 3 -17 0 Q-3 -3 0 -22', c);
+  end();
+}
+function rays(x, y, s = 1, c = '#f0932a') {
+  at(x, y, s);
+  for (let i = 0; i < 3; i++) { at(0, 0, 1, (i - 1) * .46); line(18, 0, i === 1 ? 48 : 38, 0, c, 8); end(); }
+  end();
+}
+function snowflake(x, y, r, col, w = 6, rot = 0) {
+  at(x, y, 1, rot);
+  for (let i = 0; i < 3; i++) {
+    at(0, 0, 1, i * PI / 3);
+    line(0, -r, 0, r, col, w);
+    for (const j of [-1, 1]) {
+      line(0, j * r * .62, -r * .27, j * r * .84, col, w * .82);
+      line(0, j * r * .62, r * .27, j * r * .84, col, w * .82);
+    }
+    end();
+  }
+  end();
+}
+
+/* ---------- 圣诞小装饰（点到为止） ---------- */
+function holly(x, y, s, a = -.18) {
+  at(x, y, s, a);
+  for (const j of [-1, 1]) {
+    at(0, 0, j, 0, 1);
+    path('M0 3 Q-2 -11 5 -22 Q14 -15 32 -27 Q27 -14 34 -6 Q21 -5 18 4 Q9 0 0 3', '#1a8558', '#174435', 3);
+    line(2, -1, 21, -13, '#79cb6d', 2.4);
+    end();
+  }
+  for (const [xx, yy] of [[-7, 2], [6, 2], [0, 11]]) {
+    dot(xx, yy, 7, '#ed3b31', '#7c2629', 2.4);
+    dot(xx - 2, yy - 3, 2, '#ffe0d4');
+  }
+  end();
+}
+function gift(x, y, s, c = '#e94b3c', a = -.06, ribbonCol = '#ffcf5a') {
+  at(x, y, s, a);
+  oval(0, 2, 46, 9, 'rgba(20,44,60,.16)');
+  box(-35, -54, 70, 54, 5, c, ink, 3.8);
+  box(-40, -64, 80, 18, 4, c, ink, 3.8);
+  box(-7, -63, 14, 61, 1, ribbonCol);
+  for (const j of [-1, 1]) {
+    at(0, 0, j, 0, 1);
+    path('M0 -66 C3 -95 34 -92 23 -75 Q17 -65 0 -66', ribbonCol, ink, 3.3);
+    end();
+  }
+  dot(0, -66, 6, ribbonCol, ink, 3);
+  end();
+}
+function xmasTree(x, yBase, s = 1) {
+  at(x, yBase, s);
+  oval(0, 2, 76, 11, 'rgba(20,44,60,.15)');
+  box(-12, -30, 24, 34, 6, '#8a5233', ink, 5);
+  // 三层树冠（从下往上画）
+  path('M0 -116 L-94 -6 H94 Z', '#147a52', ink, 5.5);
+  path('M-86 -16 Q-70 -31 -54 -16 Q-38 -31 -22 -16 Q-6 -31 10 -16 Q26 -31 42 -16 Q58 -31 74 -16 Q82 -23 88 -18', null, '#f8fdff', 6.5);
+  path('M0 -190 L-74 -92 H74 Z', '#1a885c', ink, 5.5);
+  path('M-68 -102 Q-54 -117 -40 -102 Q-26 -117 -12 -102 Q2 -117 16 -102 Q30 -117 44 -102 Q58 -115 68 -104', null, '#f8fdff', 6.5);
+  path('M0 -246 L-52 -154 H52 Z', '#21976a', ink, 5.5);
+  path('M-45 -164 Q-34 -177 -23 -164 Q-12 -177 0 -164 Q12 -177 23 -164 Q34 -177 45 -164', null, '#f8fdff', 6.5);
+  // 树尖积雪 + 顶星
+  path('M0 -246 L-20 -209 Q-9 -201 0 -210 Q9 -201 20 -209 Z', '#f8fdff', ink, 4.2);
+  star(0, -256, 24, '#ffca46', ink, 4.4, .12 + .06 * sin(T * 2));
+  // 彩球挂饰
+  const baubles = [
+    [-17, -195, 8.5, '#ffca46'], [21, -182, 8, '#e94b3c'],
+    [-26, -138, 9, '#e94b3c'], [8, -142, 8.5, '#55cbc5'], [38, -118, 9, '#ffca46'],
+    [-46, -44, 10, '#ffca46'], [-10, -56, 9.5, '#e94b3c'], [26, -48, 9.5, '#55cbc5'], [54, -26, 10, '#ffca46']
+  ];
+  for (const [bx, by, br, bc] of baubles) {
+    dot(bx, by, br, bc, ink, 3.4);
+    dot(bx - br * .32, by - br * .32, Math.max(2, br * .26), 'rgba(255,255,255,.82)');
+  }
+  end();
+}
+function coverGarland() {
+  const x1 = 326, x2 = 1274, cx = 800, cy = 150, y0 = -6;
+  curve(x1, y0, cx, cy, x2, y0, '#4f7767', 5.5);
+  const cols = ['#ef5345', '#ffca46', '#55cbc5', '#fff7e3', '#e94b3c', '#1f9c72'];
+  const ks = [.08, .15, .22, .29, .36, .43, .57, .64, .71, .78, .85, .92];
+  ks.forEach((k, i) => {
+    const mk = 1 - k;
+    const x = mk * mk * x1 + 2 * mk * k * cx + k * k * x2;
+    const y = mk * mk * y0 + 2 * mk * k * cy + k * k * y0;
+    const c = cols[i % cols.length];
+    line(x, y, x, y + 12, '#4f7767', 4);
+    const r = i % 2 ? 12 : 14.5;
+    alpha(.2 + .1 * sin(T * 2.8 + i * 1.15)); dot(x, y + 24, r + 13, c); end();
+    dot(x, y + 24, r, c, ink, 3.6);
+    dot(x - r * .32, y + 24 - r * .32, r * .24, 'rgba(255,255,255,.85)');
+  });
+  // 正中间挂一颗金色圣诞星
+  const my = .25 * y0 + .5 * cy + .25 * y0;
+  line(800, my, 800, my + 50, '#4f7767', 4.5);
+  star(800, my + 72, 25, '#ffca46', ink, 4.4, .1 + .1 * sin(T * 2.2));
+  glint(788, my + 60, 8 + 2 * sin(T * 4), '#fff7e3');
+}
+function lightSwoop(flip = 1, s = 1, dx = 0, dy = 0, live = true) {
+  at(dx, dy, s * flip, 0, s);
+  curve(0, 0, 150, 112, 330, 22, '#537082', 4.5);
+  const pal = ['#ffca46', '#ef5345', '#55cbc5', '#fff3dc'];
+  for (let i = 0; i < 5; i++) {
+    const t = (i + .55) / 5.35;
+    const xx = 2 * t * (1 - t) * 150 + t * t * 330;
+    const yy = 2 * t * (1 - t) * 112 + t * t * 22;
+    line(xx, yy, xx, yy + 13, '#537082', 4);
+    if (live) alpha(.72 + .28 * sin(T * 2.6 + i * 1.25 + (flip < 0 ? 1.6 : 0)));
+    dot(xx, yy + 28, 14 + i % 2 * 2, pal[i % 4], ink, 3.2);
+    dot(xx - 4, yy + 24, 4, '#ffffffaa');
+    if (live) end();
+  }
+  end();
+}
+function snowDots() {
+  for (let i = 0; i < 22; i++) {
+    const x = (i * 263.1 + 24 * sin(T * .6 + i * 7.3) + W) % W;
+    const y = ((i * 157.7 + T * (8 + (i % 5) * 2) + 60) % (H - 90)) - 20;
+    if (y < 200 && x > 170 && x < 1430) continue;
+    alpha(.5 + .25 * sin(T * 1.4 + i));
+    dot(x, y, 2 + (i % 3) * .9, '#ffffff');
+    end();
+  }
+}
+
+/* ---------- 两种背景 ---------- */
+const bgCache = {};
+function buildCreamBg() {
+  const old = g, can = document.createElement('canvas');
+  can.width = W; can.height = H; g = can.getContext('2d');
+  g.fillStyle = gradient(0, H, '#fffbf2', '#fff3dd', '#ffe8c8'); g.fillRect(0, 0, W, H);
+  alpha(.55); dot(20, 20, 240, '#ffe0cc'); dot(1600, 20, 270, '#d5f0e9'); dot(-30, 720, 220, '#ffe7b8'); dot(1630, 730, 240, '#ffdcc6'); end();
+  alpha(.32);
+  for (let y = 248, r = 0; y < 770; y += 54, r++) {
+    for (let x = 26 + (r % 2) * 34; x < W; x += 68) dot(x, y, 2.3, '#e5c395');
+  }
+  end();
+  path('M0 800 Q 300 768 620 796 T 1210 792 Q 1430 772 1600 792 V900 H0Z', '#ffdcae');
+  path('M0 848 Q 380 824 760 848 T 1600 836 V900 H0Z', '#ffd09a');
+  curve(90, 806, 800, 782, 1510, 802, '#fff2dc', 5);
+  g = old; bgCache.cream = can;
+}
+function stageCream() {
+  if (!bgCache.cream) buildCreamBg();
+  g.drawImage(bgCache.cream, 0, 0, W, H);
+  lightSwoop(1, .76, -14, -6);
+  lightSwoop(-1, .76, 1614, -6);
+  holly(54, 858, .9, -.12); holly(1546, 858, .9, .12);
+  snowDots();
+  for (const [x, y, r] of [[112, 610, 9], [1494, 436, 8], [1522, 738, 9], [86, 398, 7]]) {
+    alpha(.8 + .2 * sin(T * 2.2 + x * .01));
+    glint(x, y, r + 2.5 * sin(T * 2.6 + x), '#ffb228');
+    end();
+  }
+}
+function brightBackdrop(spotX = 1240, decor = null) {
+  // 明亮暖色舞台：奶油 → 蜜桃 → 浅杏
+  g.fillStyle = gradient(0, H, '#fffaf0', '#ffefd6', '#ffdfbe'); g.fillRect(0, 0, W, H);
+  alpha(.6); dot(130, 30, 280, '#ffd6c2'); dot(1570, 20, 300, '#c9efe7'); dot(-20, 760, 250, '#ffe7a6'); dot(1640, 740, 260, '#ffd7be'); end();
+  // 彩色纸屑小点
+  alpha(.42);
+  const speck = ['#ffbf9c', '#9fdcd2', '#ffd978', '#ffab9c'];
+  for (let y = 40, r = 0; y < 760; y += 58, r++) {
+    for (let x = 30 + (r % 2) * 30; x < W; x += 60) {
+      dot(x + 3 * sin(T * .9 + y * .03), y, 2.6, speck[(r + ((x / 60) | 0)) % 4]);
+    }
+  }
+  end();
+  // 柔和的聚光灯光束
+  const lg = g.createLinearGradient(0, 0, 0, 840);
+  lg.addColorStop(0, 'rgba(255,252,238,.88)'); lg.addColorStop(.55, 'rgba(255,252,238,.34)'); lg.addColorStop(1, 'rgba(255,252,238,0)');
+  g.save(); g.fillStyle = lg; g.beginPath();
+  g.moveTo(spotX - 88, -10); g.lineTo(spotX + 88, -10); g.lineTo(spotX + 460, 840); g.lineTo(spotX - 460, 840); g.closePath(); g.fill(); g.restore();
+  alpha(.55); dot(spotX, 430, 280, '#fffbe9'); end();
+  // 地面：暖杏色雪坡
+  path('M0 804 Q 320 772 640 798 T 1260 792 Q 1440 778 1600 794 V900 H0Z', '#ffd8a6');
+  path('M0 848 Q 420 820 800 840 T 1600 830 V900 H0Z', '#ffc98d');
+  curve(90, 808, 800, 784, 1510, 804, '#fff5e2', 5);
+  // 场景专属装饰（画在雪地之上、角落小装饰之下）
+  if (decor) decor();
+  lightSwoop(1, .84, -10, -4);
+  lightSwoop(-1, .84, 1610, -4);
+  holly(56, 846, 1.0, -.12); holly(1544, 846, 1.0, .12);
+  gift(86, 878, .9, '#e94b3c', .06); gift(1516, 878, .9, '#16a075', -.06);
+  snowDots();
+}
+
+/* ---------- 标题与各类标签 ---------- */
+function title(a, b, lightMode = false) {
+  const base = en ? 66 : 72, lim = 1080;
+  g.font = font(base, 900);
+  const natural = g.measureText(a).width;
+  const fs = natural > lim ? Math.max(44, base * lim / natural) : base;
+  const half = Math.min(lim, natural) / 2;
+  if (half <= 482) {
+    for (const j of [-1, 1]) {
+      at(800 + j * (half + 34), 84, j * .8, 0, .8); rays(0, 0, .82, lightMode ? '#ffca46' : '#f0932a'); end();
+      star(800 + j * (half + 36), 84, 15, '#ffca46', ink, 4, T * .6 * j + j * .2);
+    }
+  }
+  if (lightMode) {
+    txt(a, 800, 89, fs, '#091f2f', 900, lim + 40, '#091f2f', 16);
+    txt(a, 800, 85, fs, cream, 900, lim + 40, ink, 11);
+    txt(b, 800, 168, en ? 31 : 35, '#cde2e7', 700, 1440);
+  } else {
+    txt(a, 800, 89, fs, '#f2b6a6', 900, lim + 40, '#f2b6a6', 13);
+    txt(a, 800, 85, fs, ink, 900, lim + 40, white, 12);
+    txt(b, 800, 168, en ? 31 : 35, '#3b596a', 700, 1440);
+  }
+}
+function label(x, y, text, sz = 26, fill = ink, col = white, px = 22, py = 12, r = 14, stroke = white, sw = 4) {
+  g.save(); g.font = font(sz, 800);
+  const w = g.measureText(text).width + px * 2, h = sz + py * 2;
+  box(x - w / 2 + 3, y - h / 2 + 5, w, h, r, 'rgba(15,36,52,.16)');
+  box(x - w / 2, y - h / 2, w, h, r, fill, stroke, sw);
+  txt(text, x, y - 1, sz, col, 800, w - 8); g.restore();
+  return w;
+}
+function pillText(x, y, w, h, text, fill, col, sz = 26, stroke = ink, sw = 4.5, r = 22) {
+  box(x - w / 2 + 3, y - h / 2 + 5, w, h, r, 'rgba(15,36,52,.15)');
+  box(x - w / 2, y - h / 2, w, h, r, fill, stroke, sw);
+  txt(text, x, y - 1, sz, col, 800, w - 14);
+}
+function verdict(x, y, text, good, sc = 1) {
+  if (sc <= 0) return;
+  at(x, y, sc);
+  g.font = font(27, 800);
+  const tw = Math.min(360, g.measureText(text).width), w = tw + 92, h = 62;
+  box(-w / 2 + 4, -h / 2 + 6, w, h, 31, 'rgba(15,36,52,.17)');
+  box(-w / 2, -h / 2, w, h, 31, good ? '#128f6c' : '#d93a32', white, 4.5);
+  dot(-w / 2 + 32, 0, 18, white);
+  if (good) path(`M${-w / 2 + 23} 1 L${-w / 2 + 30} 9 L${-w / 2 + 42} -7`, null, '#128f6c', 6);
+  else { line(-w / 2 + 24, -8, -w / 2 + 40, 8, '#d93a32', 6); line(-w / 2 + 24, 8, -w / 2 + 40, -8, '#d93a32', 6); }
+  txt(text, 20, -1, 27, white, 800, w - 76);
+  end();
+}
+function callBubble(cx, cy, w, h, word, sub = '', opt = {}) {
+  const fill = opt.fill || white, fs = opt.fs || 56, rot = opt.rot || 0, sc = opt.sc || 1;
+  if (sc <= 0) return;
+  at(cx, cy, sc, rot);
+  const tailX = -w * .28, tailTip = -w * .34 + (opt.tailDx || 0), tailY = h / 2 + (opt.tail || 30);
+  path(`M${tailX - 16} ${h / 2 - 14} L${tailTip} ${tailY} L${tailX + 30} ${h / 2 - 14}Z`, fill, ink, 5.5);
+  box(-w / 2 + 5, -h / 2 + 8, w, h, 28, 'rgba(15,36,52,.17)');
+  box(-w / 2, -h / 2, w, h, 28, fill, ink, 5.5);
+  if (sub) {
+    txt(word, 0, -13, fs, ink, 900, w - 36, white, 8);
+    txt(sub, 0, h / 2 - (h < 122 ? 27 : 34), opt.subFs || 24, '#4c6575', 700, w - 44);
+  } else {
+    txt(word, 0, -1, fs, ink, 900, w - 36, white, 8);
+  }
+  end();
+}
+function chip(x, y, word, opt = {}) {
+  const sc = opt.sc || 1, w = opt.w || 160, h = opt.h || 56, sz = opt.sz || 31;
+  if (sc <= 0) return;
+  at(x, y, sc, opt.rot || 0);
+  const fill = opt.fill || white, col = opt.col || ink;
+  box(-w / 2 + 3, -h / 2 + 5, w, h, 17, 'rgba(15,36,52,.16)');
+  box(-w / 2, -h / 2, w, h, 17, fill, ink, 4.5);
+  if (opt.sub && !en) {
+    txt(word, 0, -8, sz, col, 900, w - 14);
+    txt(opt.sub, 0, h / 2 - 13, 17, opt.subCol || (fill === '#ffca46' || fill === ink ? '#4a3520' : '#5a7080'), 700);
+  } else txt(word, 0, -1, sz, col, 900, w - 12);
+  end();
+}
+function stepTracker(items, active, y = 858) {
+  const xs = [350, 800, 1250], w = 356, h = 52;
+  for (let i = 0; i < items.length; i++) {
+    const on = i === active;
+    at(xs[i], y, on ? 1.035 : 1);
+    box(-w / 2 + 3, -h / 2 + 5, w, h, 22, 'rgba(15,36,52,.14)');
+    box(-w / 2, -h / 2, w, h, 22, on ? ink : white, on ? ink : white, 4.5);
+    dot(-w / 2 + 31, 0, 15.5, on ? '#ffca46' : '#f2e0c2', ink, 3);
+    txt(String(i + 1), -w / 2 + 31, -1, 20, ink, 900);
+    txt(items[i], 22, -1, en ? 21 : 25, on ? cream : ink, 800, w - 80);
+    end();
+  }
+}
+function numBadge(x, y, n, ti, sc = 1) {
+  const tm = TEAMS[ti];
+  dot(x, y + 2, 17.5 * sc, 'rgba(15,36,52,.18)');
+  dot(x, y, 17 * sc, white, tm.c[1], 4 * sc);
+  txt(String(n), x, y - 1, 20 * sc, tm.c[1], 900);
+}
+function burst(x, y, t, rad = 150, count = 18) {
+  if (t < 0 || t > 1.85) return;
+  alpha(1 - E(t, 1.15, 1.78));
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.4 + .54;
+    const r = rad * (.48 + .75 * (i % 5) / 5) * (1 - (1 - seg(t, 0, 1.7)) ** 4);
+    const xx = x + cos(a) * r, yy = y + sin(a) * r - 66 * t + 80 * t * t;
+    const c = ['#ffca46', '#ff6a55', '#3cc3bd', '#f5a028', '#fff3dc'][i % 5];
+    if (i % 4 === 0) star(xx, yy, 11, c, cream, 2, T * 1.5);
+    else { at(xx, yy, 1, i + T * 3); box(-4, -8, 8, 16, 2, c); end(); }
+  }
+  end();
+}
+
+/* ============================================================
+   小选手：圆滚滚的豆豆人，支持各种指令动作
+   ============================================================ */
+const POSES = {
+  stand:    { lh: [-54, -96], rh: [54, -96], lb: [-74, -72], rb: [74, -72], lf: [-20, 0], rf: [20, 0], lean: 0, jump: 0 },
+  knee:     { lh: [-29, -72], rh: [29, -72], lb: [-60, -96], rb: [60, -96], lf: [-21, 0], rf: [21, 0], lean: .055, jump: 0 },
+  shoulder: { lh: [-43, -148], rh: [43, -148], lb: [-80, -126], rb: [80, -126], lf: [-20, 0], rf: [20, 0], lean: 0, jump: 0 },
+  head:     { lh: [-30, -243], rh: [30, -243], lb: [-92, -172], rb: [92, -172], lf: [-20, 0], rf: [20, 0], lean: 0, jump: 0 },
+  jump:     { lh: [-74, -236], rh: [74, -236], lb: [-94, -178], rb: [94, -178], lf: [-30, -14], rf: [30, -14], lean: 0, jump: 40 },
+  arm:      { lh: [34, -148], rh: [94, -172], lb: [-58, -112], rb: [86, -128], lf: [-20, 0], rf: [20, 0], lean: .02, jump: 0 },
+  leg:      { lh: [-42, -106], rh: [42, -106], lb: [-78, -98], rb: [78, -98], lf: [-20, 0], rf: [52, -42], lean: -.025, jump: 0 },
+  foot:     { lh: [-52, -100], rh: [59, -33], lb: [-76, -80], rb: [86, -98], lf: [-20, 0], rf: [52, -38], lean: .085, jump: 0 },
+  highfive: { lh: [-54, -96], rh: [100, -192], lb: [-74, -76], rb: [94, -162], lf: [-20, 0], rf: [20, 0], lean: .03, jump: 0 },
+  host:     { lh: [-58, -96], rh: [46, -188], lb: [-78, -76], rb: [66, -154], lf: [-20, 0], rf: [20, 0], lean: 0, jump: 0 }
+};
+function blendPose(a, b, u) {
+  u = sat(u);
+  const n = (x, y) => mix(x, y, u);
+  return {
+    lh: [n(a.lh[0], b.lh[0]), n(a.lh[1], b.lh[1])],
+    rh: [n(a.rh[0], b.rh[0]), n(a.rh[1], b.rh[1])],
+    lb: [n(a.lb[0], b.lb[0]), n(a.lb[1], b.lb[1])],
+    rb: [n(a.rb[0], b.rb[0]), n(a.rb[1], b.rb[1])],
+    lf: [n(a.lf[0], b.lf[0]), n(a.lf[1], b.lf[1])],
+    rf: [n(a.rf[0], b.rf[0]), n(a.rf[1], b.rf[1])],
+    lean: n(a.lean || 0, b.lean || 0),
+    jump: n(a.jump || 0, b.jump || 0)
+  };
+}
+function runPose(phase, mixv = 1) {
+  const s = sin(phase) * mixv;
+  return {
+    lh: [-52 + 30 * s, -96 - 5 * Math.abs(s)], rh: [52 + 30 * s, -96 - 5 * Math.abs(s)],
+    lb: [-70, -76], rb: [70, -76],
+    lf: [-20 - 25 * s, -Math.max(0, -s) * 22], rf: [20 + 25 * s, -Math.max(0, s) * 22],
+    lean: .075, jump: 0
+  };
+}
+function limb(x1, y1, x2, y2, col, w1, w2) {
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
+  g.strokeStyle = ink; g.lineWidth = w1; g.lineCap = 'round'; g.stroke();
+  g.strokeStyle = col; g.lineWidth = w2; g.lineCap = 'round'; g.stroke();
+}
+function armTo(sx, sy, hand, bend, c, skin) {
+  g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(bend[0], bend[1], hand[0], hand[1]);
+  g.strokeStyle = ink; g.lineWidth = 27; g.lineCap = 'round'; g.stroke();
+  g.strokeStyle = c[0]; g.lineWidth = 16; g.lineCap = 'round'; g.stroke();
+  const t = .78, u = 1 - t;
+  const qx = u * u * sx + 2 * u * t * bend[0] + t * t * hand[0];
+  const qy = u * u * sy + 2 * u * t * bend[1] + t * t * hand[1];
+  dot(qx, qy, 10, c[3], ink, 3.8);
+  dot(hand[0], hand[1], 13.5, skin, ink, 4.8);
+}
+function kid(x, y, s = 1, opt = {}) {
+  const p = opt.pose || POSES.stand;
+  const tm = TEAMS[opt.team ?? 0];
+  const c = opt.colors || tm.c;
+  const skin = opt.skin || ['#ffd2a2', '#f6bd8b', '#dfaa7e', '#ffd9b0'][((opt.id || 1) + (opt.team || 0)) % 4];
+  const fd = opt.faceDir || 1;
+  const mood = opt.mood || 'smile';
+  const jump = (p.jump || 0) + (opt.addJump || 0);
+  const bob = opt.bob || 0;
+  g.save(); g.translate(x, y - jump + bob); g.rotate((p.lean || 0) + (opt.tilt || 0)); g.scale(s, s); if (fd < 0) g.scale(-1, 1);
+  if (opt.shadowOn !== false) oval(0, (jump - bob) / s + 5, 58, 12, 'rgba(20,48,64,.17)');
+
+  // 腿和鞋
+  const lf = p.lf || [-20, 0], rf = p.rf || [20, 0];
+  limb(-18, -64, lf[0], lf[1] - 11, '#2a4c62', 26, 15);
+  limb(18, -64, rf[0], rf[1] - 11, '#2a4c62', 26, 15);
+  box(lf[0] - 18, lf[1] - 15, 37, 20, 10, '#fff3df', ink, 4.6);
+  box(rf[0] - 17, rf[1] - 15, 37, 20, 10, '#fff3df', ink, 4.6);
+  line(lf[0] - 9, lf[1] - 3, lf[0] + 9, lf[1] - 3, tm.c[3], 3.5);
+  line(rf[0] - 8, rf[1] - 3, rf[0] + 10, rf[1] - 3, tm.c[3], 3.5);
+
+  // 身体（队服）
+  path('M-37 -156 Q-49 -112 -41 -61 Q0 -46 41 -61 Q49 -112 37 -156 Q0 -169 -37 -156Z', c[0], ink, 5.5);
+  alpha(.52); box(-23, -110, 46, 28, 11, c[1]); end();
+  path('M-23 -110 Q0 -102 23 -110', null, ink, 3.2);
+  star(0, -136, 10, cream, ink, 2.6);
+
+  // 头与耳朵
+  dot(-45, -186, 9, skin, ink, 4.5); dot(45, -186, 9, skin, ink, 4.5);
+  dot(0, -186, 46, skin, ink, 5.5);
+
+  // 刘海、毛线帽、绒球
+  path('M-39 -208 Q-22 -219 0 -212 Q22 -219 39 -206 Q22 -196 0 -202 Q-22 -194 -39 -208Z', '#4d2f28', ink, 4);
+  path('M-47 -206 C-48 -235 -27 -249 0 -249 C27 -249 48 -235 47 -206Z', c[0], ink, 5.5);
+  path('M-27 -244 Q-26 -224 -30 -206 M0 -247 V-207 M27 -244 Q26 -224 30 -206', null, c[3], 4.2);
+  box(-50, -214, 100, 17, 8.5, cream, ink, 4.5);
+  dot(0, -256, 10.5, cream, ink, 4.5);
+
+  // 表情
+  const blink = (mood === 'smile' || mood === 'focus') && ((T + (opt.phase || 0)) % 3.9) < .11;
+  const ey = -187;
+  alpha(.5); dot(-29, -173, 7, '#f47c6a'); dot(29, -173, 7, '#f47c6a'); end();
+  if (mood === 'happy' || mood === 'cheer') {
+    path('M-25 -186 Q-18 -194 -11 -186 M11 -186 Q18 -194 25 -186', null, ink, 4.8);
+    oval(0, -166, 13, mood === 'cheer' ? 12 : 9.5, '#7c2f2b', ink, 4);
+    alpha(.85); oval(0, -162, 6.5, 4.5, '#ff8b7e'); end();
+  } else if (mood === 'wow') {
+    dot(-18, ey, 8.5, white, ink, 4); dot(18, ey, 8.5, white, ink, 4);
+    dot(-18, ey + 1, 3.5, ink); dot(18, ey + 1, 3.5, ink);
+    oval(0, -165, 8.5, 10.5, '#7c2f2b', ink, 3.8);
+  } else if (mood === 'sad') {
+    dot(-18, ey + 2, 5, ink); dot(18, ey + 2, 5, ink);
+    line(-26, -199, -13, -194, ink, 4); line(26, -199, 13, -194, ink, 4);
+    curve(-12, -161, 0, -171, 12, -161, ink, 4.5);
+  } else {
+    if (blink) { line(-24, ey, -12, ey, ink, 4.2); line(12, ey, 24, ey, ink, 4.2); }
+    else {
+      dot(-18, ey, 5.2, ink); dot(18, ey, 5.2, ink);
+      dot(-19.6, ey - 1.6, 1.7, white); dot(16.4, ey - 1.6, 1.7, white);
+    }
+    if (mood === 'focus') line(-8, -163, 8, -163, ink, 4.2);
+    else curve(-10, -167, 0, -158, 10, -167, ink, 4.2);
+  }
+
+  // 手臂（画在最上层，方便做摸头、摸肩等动作）
+  armTo(-40, -144, p.lh, p.lb || [-72, -76], c, skin);
+  armTo(40, -144, p.rh, p.rb || [72, -76], c, skin);
+  end();
+}
+function host(x, y, s = 1, opt = {}) {
+  const pose = opt.pose || POSES.host;
+  kid(x, y, s, {
+    colors: HOST_COLORS, pose, mood: opt.mood || 'happy', phase: 2.4, faceDir: 1,
+    shadowOn: opt.shadowOn, id: 3, skin: '#ffd2a2', addJump: opt.addJump || 0, bob: opt.bob || 0
+  });
+  // 话筒
+  at(x + 46 * s, y - 188 * s - (opt.addJump || 0) + (opt.bob || 0), s, -.16);
+  line(0, 0, 0, 25, ink, 11); line(0, 0, 0, 25, '#3f586b', 6);
+  box(-10.5, -35, 21, 36, 10.5, '#d8e8ec', ink, 4.5);
+  line(-4, -25, 4, -25, '#6e8b98', 3); line(-4, -19, 4, -19, '#6e8b98', 3);
+  end();
+  if (opt.tag !== false) label(x, y + 46, L('主持人', 'HOST'), en ? 20 : 21, ink, cream, 16, 8, 18, cream, 3);
+}
+
+/* ---------- 杯子、台子、奖杯、领奖台 ---------- */
+function cup(x, y, s = 1, opt = {}) {
+  at(x, y - (opt.lift || 0), s, opt.rot || 0);
+  if (opt.shadow !== false) oval(0, 4, 76, 14, 'rgba(16,40,56,.2)');
+  path('M-62 -176 L-45 -6 Q-43 4 -32 4 H32 Q43 4 45 -6 L62 -176 Z', '#ef4d3f', ink, 6.5);
+  path('M44 -168 L61 -174 L45 -8 Q44 1 34 3 L42 -16 Z', '#c9352d');
+  path('M-48 -36 Q0 -24 48 -36 L44 -8 Q0 2 -44 -8 Z', '#ffcf5a', ink, 4.5);
+  curve(-40, -150, -35, -102, -39, -66, '#ff9b87', 6);
+  snowflake(0, -100, 34, '#fff8e8', 6.8, .22);
+  box(-73, -198, 146, 31, 15.5, '#ff7261', ink, 6.5);
+  oval(0, -182, 55, 9, '#9e2a26', ink, 4.5);
+  curve(-49, -189, -22, -196, 6, -194, '#ffb1a1', 5);
+  if (opt.rings) {
+    for (let i = 0; i < opt.rings; i++) {
+      const a = .5 - i * .16;
+      alpha(Math.max(.15, a));
+      oval(0, -187 - i * 17, 76 + i * 28, 19 + i * 8, null, '#ffca46', 6.5);
+      end();
+    }
+  }
+  end();
+}
+function pedestal(x, yTop, s = 1, col = '#ffca46') {
+  at(x, yTop, s);
+  oval(0, 96, 86, 18, 'rgba(15,36,52,.17)');
+  box(-65, 10, 130, 86, 16, col, ink, 5.5);
+  star(0, 52, 17, cream, ink, 3.2);
+  oval(0, 12, 82, 23, '#ffe08a', ink, 5.5);
+  oval(0, 8, 70, 17, '#fff0bd');
+  end();
+}
+function miniStand(x, yBase, col = '#ffca46') {
+  box(x - 36, yBase - 34, 72, 36, 11, col, ink, 4.2);
+  oval(x, yBase - 34, 36, 10, '#ffe08a', ink, 4.2);
+}
+function hostSpark(x, y, t) {
+  for (let i = 0; i < 3; i++) {
+    const k = .5 + .5 * sin(t * 7 - i * .9);
+    alpha(.35 + .55 * k);
+    curve(x + i * 13, y - 16 - i * 4, x + 20 + i * 13, y, x + i * 13, y + 20 + i * 5, '#e18a18', 5);
+    end();
+  }
+}
+function trophy(x, y, s) {
+  at(x, y, s);
+  for (const j of [-1, 1]) {
+    at(0, 0, j, 0, 1);
+    path('M61 -175 C170 -211 114 -83 39 -99', null, '#864521', 25);
+    path('M61 -175 C170 -211 114 -83 39 -99', null, '#ffb627', 14);
+    end();
+  }
+  box(-15, -94, 30, 71, 8, '#efa126', '#864521', 6);
+  path('M-77 -202 L77 -202 Q74 -66 0 -68 Q-76 -65 -77 -202 Z', '#ffcd2e', '#864521', 7);
+  path('M40 -198 L70 -198 Q69 -78 0 -73 Q48 -111 40 -198 Z', '#f7991d');
+  path('M-57 -177 Q-55 -120 -32 -106', null, '#ffef94', 11);
+  box(-84, -208, 168, 27, 11, '#ffdd56', '#864521', 6);
+  // 杯身上的小雪flake
+  snowflake(0, -136, 23, '#fffae5', 5.5, .2);
+  box(-46, -45, 92, 27, 8, '#ffbf2b', '#864521', 6);
+  box(-60, -26, 120, 29, 8, '#9f5030', '#643b30', 6);
+  end();
+}
+
+/* ============================================================
+   章节时间轴（86 秒）
+   ============================================================ */
+const CH = [
+  [0,    '捡杯杯',             'Cup Tap Relay'],
+  [5.0,  '4 大组 × 8 小组',    '4 Teams × 8 Groups'],
+  [14.5, '听指令做动作',       'Listen & Move'],
+  [27.5, '只有 cup 才拍杯',    'Only “Cup” Counts'],
+  [36.5, '击掌交接排到队尾',   'High-Five & Rotate'],
+  [48.5, '做错留在台上重来',   'Wrong? Stay & Repeat'],
+  [60.5, '四队同时开拍',       'All 4 Teams Tap'],
+  [69.5, '拍杯最多获胜',       'Most Cup Taps Wins'],
+  [77.5, '五步规则回顾',       'Five-Step Recap']
+], duration = 86;
+
+function chapterAt(t) {
+  let i = 0;
+  while (i < CH.length - 1 && t >= CH[i + 1][0]) i++;
+  return i;
+}
+
+/* ============================================================
+   Scene 1 · 封面（0–5s）
+   ============================================================ */
+function bigCoverTitle(t) {
+  const word = L('捡杯杯', 'Cup Tap!'), sz = en ? 132 : 204;
+  at(462, 372, 1, -.024);
+  g.save(); g.font = font(sz, 900); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+  const yy = sz * .355;
+  g.save(); g.translate(10, 13);
+  g.lineWidth = 28; g.strokeStyle = '#0a2233'; g.strokeText(word, 0, yy);
+  g.fillStyle = '#cf3a2f'; g.fillText(word, 0, yy);
+  g.restore();
+  g.lineWidth = 24; g.strokeStyle = '#0a2233'; g.strokeText(word, 0, yy);
+  const gr = g.createLinearGradient(0, -sz * .6, 0, sz * .36);
+  gr.addColorStop(0, '#fffaf0'); gr.addColorStop(.62, '#ffe7a6'); gr.addColorStop(1, '#ffc757');
+  g.fillStyle = gr; g.fillText(word, 0, yy);
+  g.restore();
+  // 标题边上的小星星和动感线
+  star(-(g.measureText ? (en ? 240 : 315) : 300), -60, 21, '#ffca46', '#0a2233', 4.5, .2 + Math.sin(T * 2.4) * .1);
+  glint((en ? 250 : 322), 46, 16 + 3 * Math.sin(T * 4));
+  rays((en ? -255 : -318), -64, .95, '#ff8d62');
+  end();
+}
+function cover(t) {
+  brightBackdrop(1245, () => { xmasTree(1470, 818, .98); });
+  // 圣诞装饰：顶部彩灯串、墙面雪花、地上的小礼物
+  coverGarland();
+  alpha(.95); snowflake(82, 300, 30, '#8fd6cb', 7, .1); end();
+  alpha(.9); snowflake(116, 458, 18, '#f0ac5e', 5.5, .35); end();
+  alpha(.9); snowflake(1424, 210, 26, '#8fd6cb', 6.5, .2); end();
+  gift(846, 852, .58, '#2f9aa2', .08, '#ffcf5a');
+  gift(1374, 852, .56, '#e94b3c', -.08, '#fff0cf');
+  // 标题区
+  label(462, 222, L('反应力接力 · 4 大组 × 8 小组', 'REFLEX RELAY · 4 TEAMS × 8 GROUPS'), en ? 22 : 25, '#173247', cream, 24, 11, 99, '#ffca46', 3.5);
+  bigCoverTitle(t);
+  // 缎带
+  at(462, 500, .93, -.012);
+  for (const j of [-1, 1]) {
+    at(0, 0, j, 0, 1); const u = 250, p = new Path2D();
+    p.moveTo(u - 40, -14); p.lineTo(u + 58, -26); p.lineTo(u + 38, 12); p.lineTo(u + 58, 46); p.lineTo(u - 44, 38); p.closePath();
+    paint(p, '#b72f2a', '#8e2825', 4); end();
+  }
+  box(-250, -40, 500, 80, 12, '#e94b3c', '#982b27', 4.5);
+  line(-234, -30, 234, -30, '#ff9a82', 3);
+  star(-208, 1, 17, '#ffdc48', ink, 2.6); star(208, 1, 17, '#ffdc48', ink, 2.6);
+  txt(L('听口令 · 拍杯子 · 赢比赛', 'Listen · Tap · Win'), 0, 0, en ? 37 : 41, cream, 800, 380);
+  end();
+
+  // 口令小标签
+  const chips = ['knee', 'shoulder', 'jump', 'foot'];
+  const chipX = [98, 220, 344, 452], chipW = [92, 126, 86, 86];
+  chips.forEach((w, i) => {
+    const u = bounce(seg(t, .25 + i * .11, .75 + i * .11));
+    chip(chipX[i], 612 + 3 * sin(T * 2.3 + i), w, { w: chipW[i], h: 56, sz: 24, sc: u, rot: [-.06, .04, -.03, .05][i] });
+  });
+  const cu = bounce(seg(t, .65, 1.15));
+  const pulse = 1 + .05 * sin(T * 5.5);
+  chip(604, 608, 'cup!', { w: 148, h: 72, sz: 41, fill: '#ffca46', sc: cu * pulse, rot: -.025 });
+  txt(L('其他口令不算，只有 cup 才拍杯！', 'Only “cup” means tap the cup!'), 372, 696, en ? 25 : 27, '#9c3f0e', 800, 620, '#fffaf0', 7);
+
+  // 右侧：台子、红杯、小选手
+  pedestal(1248, 700, 1.08, '#ffca46');
+  const hit = 2.12, dt = t - hit;
+  const wob = dt >= 0 && dt < .9 ? .055 * sin(dt * 26) * (1 - E(dt, 0, .9)) : 0;
+  cup(1248, 700, 1.3, { rot: wob, rings: dt >= 0 && dt < 1.25 ? 2 : 0 });
+  if (dt >= 0) {
+    burst(1220, 452, dt, 190, 24);
+    alpha(1 - E(dt, .8, 1.3));
+    verdict(1268, 326, L('拍杯 +1', 'Cup tap +1'), true, bounce(seg(dt, 0, .38)));
+    end();
+  }
+  const reach = E(t, .85, hit);
+  const leave = E(t, hit + .65, hit + 1.25);
+  const tapPose = { lh: [-54, -96], rh: [166, -268], lb: [-74, -74], rb: [116, -188], lf: [-20, 0], rf: [20, 0], lean: .085, jump: 0 };
+  let pose = blendPose(POSES.stand, tapPose, reach);
+  pose = blendPose(pose, POSES.stand, leave * .8);
+  kid(944, 806, 1.22, {
+    team: 1, id: 1, pose, phase: 1.2,
+    mood: dt >= 0 && dt < 1.25 ? 'happy' : 'smile',
+    addJump: dt >= 0 && dt < .55 ? 10 * Math.sin(PI * seg(dt, 0, .55)) : 0
+  });
+  // 手碰到杯沿的强调星芒
+  if (dt >= 0 && dt < .6) {
+    const k = seg(dt, 0, .6);
+    alpha(1 - k);
+    for (let i = 0; i < 4; i++) {
+      const a = -1.9 + i * .62, r = 34 + 38 * k;
+      line(1148 + cos(a) * r, 476 + sin(a) * r, 1148 + cos(a) * (r + 16), 476 + sin(a) * (r + 16), '#ffca46', 6);
+    }
+    end();
+  }
+  // “cup!” 气泡
+  const bsc = bounce(seg(t, .45, .95));
+  callBubble(992, 318, 196, 112, 'cup!', L('拍杯！', ''), { fs: 50, subFs: 22, fill: '#ffca46', sc: bsc, tail: 28, rot: -.03 });
+  hostSpark(1160, 372, T);
+}
+
+/* ============================================================
+   Scene 2 · 4 大组 × 8 小组（5.0–14.5s）
+   ============================================================ */
+function setupScene(t) {
+  stageCream();
+  const ys = [390, 524, 658, 792];
+  for (let i = 0; i < 4; i++) {
+    const tm = TEAMS[i], y = ys[i];
+    const inU = E(t, .05 + i * .12, .55 + i * .12);
+    alpha(inU);
+    at(800, y, .97 + .03 * bounce(inU), 0, 1); g.translate(-800, -y);
+    box(46, y - 98, 1508, 138, 52, tm.soft, white, 6);
+    g.setLineDash([12, 14]);
+    line(268, y + 22, 1078, y + 22, tm.c[3], 4);
+    g.setLineDash([]);
+    box(62, y - 58, 148, 52, 20, tm.c[1], ink, 4.5);
+    txt(en ? tm.en : tm.zh, 136, y - 32, en ? 27 : 30, white, 900, 118);
+    // 其余 7 小组（编号 2..8）依次排队
+    for (let id = 2; id <= 8; id++) {
+      const k = 8 - id; // #8 在最左
+      const px = 1010 - k * 104;
+      const bu = E(t, .55 + i * .1 + k * .1, .95 + i * .1 + k * .1);
+      kid(px, y + 22, .29 * (.65 + .35 * bu), {
+        team: i, id, mood: 'smile', shadowOn: false, phase: id + i * 1.3,
+        addJump: bu < 1 ? 12 * Math.sin(PI * bu) : 0
+      });
+      alpha(.9 * bu);
+      numBadge(px, y - 78, id, i, .82);
+      end();
+    }
+    // 第 1 小组在杯前准备
+    const aU = E(t, .45 + i * .12, .9 + i * .12);
+    const bx = 1168 + 22 * E(t, .35 + i * .12, .95 + i * .12);
+    kid(bx, y + 22, .35 * (.72 + .28 * aU), {
+      team: i, id: 1, mood: t > 6.2 ? 'happy' : 'smile', shadowOn: false, phase: i * 1.7 + .8,
+      pose: t > 6.4 ? blendPose(POSES.stand, POSES.highfive, .25 + .12 * sin(T * 3 + i)) : POSES.stand,
+      addJump: t > 6.2 ? 4 * Math.abs(sin(T * 4 + i)) : 0
+    });
+    alpha(.9 * aU); numBadge(bx, y - 82, 1, i, .86); end();
+    // 小台子 + 杯子
+    miniStand(1384, y + 28, tm.c[3]);
+    cup(1384, y - 8, .34, { shadow: true });
+    // 每队进度小标记
+    if (t > 5.4) {
+      alpha(E(t, 5.4, 5.9));
+      curve(1268, y - 64, 1312, y - 84, 1340, y - 80, tm.c[1], 5);
+      path(`M1332 ${y - 90} L1346 ${y - 80} L1330 ${y - 72}`, null, tm.c[1], 5);
+      end();
+    }
+    end();
+  }
+  // 大组 × 8 小组 的括号说明
+  if (t > 4.0) {
+    const u = E(t, 4.0, 4.5);
+    alpha(u);
+    at(800, 864, .92 + .08 * bounce(u)); pillText(0, 0, 680, 50, L('4 大组同时进行 · 每组 8 小组依次轮换', '4 big teams at once · 8 small groups take turns in each'), '#173247', cream, en ? 22 : 25, '#173247', 4.5, 25); end();
+    end();
+  }
+  if (t < 4.2) title(L('4 大组，每组 8 小组', '4 big teams · 8 small groups'), L('四个大组同时进行，每个大组再分成 8 个小组依次排队。', 'Four big teams play together, each split into 8 small groups in a line.'));
+  else title(L('一组接一组，依次上场', 'One group at a time, in order'), L('第 1 小组在杯前准备，其余小组排好队，等会儿要依次轮转。', 'Group 1 gets ready by the cup. The rest line up — the order will rotate.'));
+}
+
+/* ============================================================
+   Scene 3 · 听指令做动作（14.5–27.5s）
+   ============================================================ */
+const ACTION_CMDS = ['knee', 'shoulder', 'head', 'jump', 'arm', 'leg', 'foot'];
+const TRAY_CMDS = ['knee', 'shoulder', 'head', 'jump', 'arm', 'leg', 'foot', 'cup'];
+function actionScene(t) {
+  stageCream();
+  title(L('听口令，做动作！', 'Listen and move!'), L('主持人会喊 knee、shoulder、head、jump、arm、leg、foot……跟着做。', 'The host calls knee, shoulder, head, jump, arm, leg, foot — do each action.'));
+
+  // 主持人
+  host(206, 792, 1.03, { addJump: 4 * Math.abs(sin(T * 3.2)) });
+
+  // 当前口令
+  let active = -1, lt = 0;
+  for (let i = 0; i < ACTION_CMDS.length; i++) {
+    const st = 1.0 + i * 1.58;
+    if (t >= st && t < st + 1.58) { active = i; lt = t - st; }
+  }
+  const ended = t >= 1.0 + ACTION_CMDS.length * 1.58;
+  const endedT = t - (1.0 + ACTION_CMDS.length * 1.58);
+
+  // 气泡
+  if (ended) {
+    const sc = bounce(seg(endedT, 0, .3));
+    callBubble(450, 372, 356, 130, 'cup?', L('还没喊呢！', 'Wait for it…'), { fs: 56, subFs: 23, fill: '#ffca46', sc, tail: 34 });
+  } else {
+    const sc = bounce(seg(t, .2, .65));
+    if (active < 0) callBubble(450, 372, 356, 130, L('听我口令！', 'Listen up!'), '', { fs: en ? 46 : 50, fill: white, sc, tail: 34 });
+    else {
+      const cmd = ACTION_CMDS[active];
+      callBubble(450, 372, 372, 136, cmd + '!', en ? '' : CMD_ZH[cmd], { fs: 54, subFs: 25, fill: white, sc: bounce(seg(lt, 0, .26)), tail: 34, rot: -.01 });
+    }
+  }
+  hostSpark(330, 520, T);
+
+  // 小选手演示动作
+  let pose = POSES.stand, mood = 'smile', hop = 0;
+  if (active >= 0) {
+    const cmd = ACTION_CMDS[active];
+    const k = E(lt, 0, .26) * (1 - E(lt, 1.25, 1.55));
+    pose = blendPose(POSES.stand, POSES[cmd], k);
+    mood = lt < 1.3 ? (cmd === 'jump' ? 'happy' : 'focus') : 'smile';
+    if (cmd === 'jump' && lt < 1.32) hop = 54 * Math.abs(Math.sin(PI * lt / .66));
+  }
+  // 脚下的聚光圆垫
+  oval(786, 796, 168, 30, '#ffe9bd');
+  oval(786, 794, 140, 22, '#fff6df');
+  kid(786, 790, 1.46, { team: 0, id: 1, pose, mood, phase: 2.2, addJump: hop });
+
+  // 右侧口令表（2 列 × 4 行）
+  for (let i = 0; i < TRAY_CMDS.length; i++) {
+    const col = i % 2, row = (i / 2) | 0;
+    const x = 1184 + col * 176, y = 282 + row * 64;
+    const isCup = TRAY_CMDS[i] === 'cup';
+    const isCur = active >= 0 && TRAY_CMDS[active] === TRAY_CMDS[i];
+    const done = active > i || ended;
+    const inU = bounce(seg(t, .15 + i * .06, .5 + i * .06));
+    const cuPulse = isCup ? 1 + (.04 + (ended ? .08 : 0)) * Math.sin(T * 6) : 1;
+    let fill = white, colText = ink, sc = inU * (isCur ? 1.07 : 1) * cuPulse;
+    if (isCup) { fill = '#ffca46'; colText = ink; }
+    else if (isCur) { fill = '#e94b3c'; colText = white; }
+    chip(x, y, TRAY_CMDS[i], { w: 162, h: 54, sz: 29, fill, col: colText, sc: sc * .9, rot: 0 });
+    if (done && !isCup) {
+      dot(x + 62, y - 18, 11, '#14926d', white, 3);
+      path(`M${x + 55} ${y - 18} L${x + 60} ${y - 13} L${x + 68} ${y - 23}`, null, white, 4);
+    }
+  }
+  // 杯子在右侧台子上“等着”
+  pedestal(1322, 730, .9, '#ffca46');
+  cup(1322, 730, .98, { shadow: true });
+  if (ended) {
+    alpha(.8);
+    curve(1440, 560, 1470, 590, 1452, 530, '#d89114', 5);
+    end();
+  }
+}
+
+/* ============================================================
+   Scene 4 · 只有 cup 才拍杯（27.5–36.5s）
+   ============================================================ */
+const TAP_RIGHT = { lh: [-54, -96], rh: [157, -239], lb: [-74, -76], rb: [106, -172], lf: [-20, 0], rf: [20, 0], lean: .065, jump: 0 };
+function cupRuleScene(t) {
+  stageCream();
+  if (t < 3.7) title(L('现在喊的是 head，不是 cup', 'This call is “head”, not “cup”'), L('动作做得再标准，没听到 cup 也不算拍杯。', 'Do it perfectly and it still doesn’t count — no “cup”, no cup tap.'));
+  else title(L('听到 cup，才碰杯子！', 'Only “cup” means tap the cup!'), L('其他口令只是动作，不会增加拍杯次数。', 'Every other call is just an action. It adds nothing to the cup count.'));
+
+  host(196, 792, 1.0, { addJump: 3 * Math.abs(sin(T * 3.1)) });
+  hostSpark(318, 522, T);
+
+  pedestal(1260, 700, 1.03, '#ffca46');
+  const hit = 4.25, dt = t - hit;
+  const wob = dt >= 0 && dt < .9 ? .06 * sin(dt * 27) * (1 - E(dt, 0, .9)) : 0;
+  cup(1260, 700, 1.28, { rot: wob, rings: dt >= 0 && dt < 1.35 ? 2 : 0 });
+  if (dt >= 0) burst(1254, 448, dt, 200, 26);
+
+  // 小选手
+  let pose = POSES.stand, mood = 'smile';
+  if (t >= .3 && t < 2.25) {
+    const k = E(t, .3, .68) * (1 - E(t, 1.85, 2.2));
+    pose = blendPose(POSES.stand, POSES.head, k); mood = t < 1.9 ? 'focus' : 'smile';
+  } else if (t >= 3.45 && t < 5.9) {
+    const k = E(t, 3.45, 3.95) * (1 - E(t, 5.35, 5.85));
+    pose = blendPose(POSES.stand, TAP_RIGHT, k);
+    mood = dt >= 0 ? 'happy' : 'focus';
+  }
+  kid(960, 792, 1.3, { team: 0, id: 1, pose, mood, phase: 1.7, addJump: dt >= 0 && dt < .5 ? 9 * Math.sin(PI * seg(dt, 0, .5)) : 0 });
+
+  // 对话气泡：先 head!，再 cup!
+  if (t < 3.3) {
+    const sc = bounce(seg(t, .1, .5));
+    callBubble(470, 370, 388, 136, 'head!', en ? '' : '碰头 → 不算拍杯', { fs: 56, subFs: 24, fill: white, sc, tail: 32 });
+    verdict(1240, 330, L('不算拍杯', 'Not a cup tap'), false, bounce(seg(t, 1.0, 1.4)));
+  } else {
+    const sc = bounce(seg(t, 3.3, 3.72));
+    callBubble(470, 370, 388, 140, 'cup!', en ? '' : '拍杯 → +1', { fs: 60, subFs: 25, fill: '#ffca46', sc, tail: 32 });
+    if (dt < 0) verdict(1240, 330, L('不算拍杯', 'Not a cup tap'), false, 1 - E(t, 3.3, 3.6));
+    else verdict(1240, 330, L('拍杯 +1', 'Cup tap +1'), true, bounce(seg(dt, 0, .36)));
+  }
+  // 结论条
+  if (dt > .3) {
+    const u = bounce(seg(dt, .3, .78));
+    at(800, 858, .96 + .04 * u);
+    pillText(0, 0, en ? 610 : 640, 54, L('只认 cup：喊 cup 并拍中杯子，才记 1 次', 'Only “cup” + a tap on the cup = 1 point'), '#173247', cream, en ? 25 : 27, '#173247', 4.5, 26);
+    end();
+  }
+}
+
+/* ============================================================
+   Scene 5 · 击掌交接，排到队尾（36.5–48.5s）
+   ============================================================ */
+const TAP_LEFT = { lh: [-54, -96], rh: [118, -300], lb: [-74, -76], rb: [92, -205], lf: [-20, 0], rf: [20, 0], lean: .04, jump: 0 };
+const HI_LEFT_MEET = { lh: [-54, -96], rh: [100, -190], lb: [-74, -76], rb: [94, -160], lf: [-20, 0], rf: [20, 0], lean: .03, jump: 0 };
+const HI_RIGHT_MEET = { lh: [100, -190], rh: [54, -96], lb: [94, -160], rb: [74, -76], lf: [-20, 0], rf: [20, 0], lean: .03, jump: 0 };
+
+function relayScene(t) {
+  stageCream();
+  if (t < 5.25) title(L('拍完杯子：击掌，再排到队尾', 'After the tap: high-five, then join the back'), L('拍完 cup，和队首的第一个人击掌，再跑到队伍最末尾。', 'Tap “cup”, high-five the first teammate in line, then run to the very back.'));
+  else title(L('下一位接上，顺序依次轮转', 'Next player steps up — the line rotates'), L('第 1 组排到队尾，原本的第 2 组来到杯前接棒。', 'Group 1 joins the back; Group 2 moves up to the cup.'));
+
+  const floorY = 792;
+  pedestal(250, 700, 1.04, '#ffca46');
+  const q1Hit = 7.72, qdt = t - q1Hit;
+  const wob = qdt >= 0 && qdt < .9 ? .055 * sin(qdt * 27) * (1 - E(qdt, 0, .9)) : 0;
+  cup(250, 700, 1.08, { rot: wob, rings: qdt >= 0 && qdt < 1.25 ? 2 : 0 });
+  if (qdt >= 0) burst(258, 474, qdt, 170, 22);
+
+  const Q_X0 = 735, STEP = 112;
+  // 等待队列：编号 2..8
+  for (let id = 2; id <= 8; id++) {
+    const i = id - 2;
+    const x0 = Q_X0 + i * STEP;
+    let x = x0;
+    if (id === 2) {
+      // 第 2 组：先原地等，击掌后跑到杯前
+      x = mix(x0, 430, E(t, 2.92, 4.65));
+    } else {
+      x = mix(x0, x0 - STEP, E(t, 3.05, 4.45));
+    }
+    let pose = POSES.stand, mood = 'smile', fd = -1, bob = 0;
+    if (id === 2) {
+      // 击掌时抬起手（面朝左，局部 +x 在画面左侧）
+      const hi = E(t, 1.78, 2.08) * (1 - E(t, 2.74, 3.05));
+      pose = blendPose(POSES.stand, HI_LEFT_MEET, hi);
+      if (t > 2.92 && t < 4.65) {
+        const ph = (t - 2.92) * 13;
+        pose = blendPose(POSES.stand, runPose(ph, 1), 1);
+        bob = -Math.abs(sin(ph)) * 4;
+        mood = 'happy';
+      } else if (t >= 4.65) {
+        // 到杯前：准备，随后拍杯
+        const k = E(t, 6.55, 6.95) * (1 - E(t, 8.45, 8.95));
+        pose = blendPose(POSES.stand, TAP_LEFT, k);
+        mood = qdt >= 0 && qdt < 1.4 ? 'happy' : (t > 4.65 && t < 6.55 ? 'happy' : 'focus');
+      }
+    } else {
+      // 其余队列整体前移一格
+      const moving = t > 3.05 && t < 4.45;
+      if (moving) {
+        const ph = (t - 3.05) * 13 + i;
+        pose = blendPose(POSES.stand, runPose(ph, .8), 1);
+        bob = -Math.abs(sin(ph)) * 3;
+      }
+    }
+    kid(x, floorY, .95, { team: 0, id, pose, mood, faceDir: fd, phase: id * 1.1, bob, addJump: (id === 2 && t < 2.8) ? 3 * Math.abs(sin(T * 3.4)) : 0 });
+    numBadge(x, floorY - 263 * .95 - 18, id, 0);
+    if (id === 2 && t >= 4.65) {
+      // 第 2 组到位后头上冒出“轮到你啦”
+      const u = bounce(seg(t, 4.75, 5.2)) * (1 - E(t, 6.45, 6.8));
+      if (u > .02) {
+        alpha(Math.min(1, u * 1.4));
+        at(x, floorY - 330, Math.min(1, u));
+        pillText(0, 0, 172, 44, L('轮到你啦！', "You're up!"), '#16a075', white, 22, ink, 4, 22);
+        end(); end();
+      }
+    }
+  }
+
+  // 第 1 组：拍杯后起跑 → 击掌 → 绕到队尾
+  let ax = 430, ay = floorY, asc = .95, apose = POSES.stand, amood = 'happy', abob = 0, afd = 1, jump = 0;
+  if (t < .85) {
+    const k = 1 - E(t, .22, .82);
+    apose = blendPose(POSES.stand, TAP_LEFT, k);
+    afd = -1;
+  } else if (t < 2.92) {
+    const u = E(t, .85, 1.95);
+    ax = mix(430, 566, u);
+    if (t < 1.95) {
+      const ph = (t - .85) * 13;
+      apose = blendPose(POSES.stand, runPose(ph, 1), 1);
+      abob = -Math.abs(sin(ph)) * 4;
+    } else {
+      const hi = E(t, 1.95, 2.16) * (1 - E(t, 2.78, 2.92));
+      apose = blendPose(POSES.stand, HI_LEFT_MEET, hi);
+    }
+  } else if (t < 5.95) {
+    const u = E(t, 2.92, 5.38);
+    // 沿着队伍前方跑到最末尾，再归队
+    if (t < 5.38) {
+      ax = mix(566, 1392, u);
+      ay = floorY + 46 * Math.sin(PI * sat(seg(t, 2.92, 5.38)) * .92);
+      asc = mix(.95, .9, seg(t, 2.92, 5.38));
+      const ph = (t - 2.92) * 13;
+      apose = blendPose(POSES.stand, runPose(ph, 1), 1);
+      abob = -Math.abs(sin(ph)) * 4;
+    } else {
+      const u2 = E(t, 5.38, 5.95);
+      ax = mix(1392, 1407, u2);
+      ay = mix(838, floorY, u2);
+      asc = mix(.9, .95, u2);
+      apose = blendPose(runPose((t - 2.92) * 13, .7), POSES.stand, u2 * .6);
+      abob = -2 * Math.abs(sin((t - 5.38) * 10)) * (1 - u2);
+    }
+  } else {
+    ax = 1407; asc = .95;
+    apose = blendPose(POSES.stand, POSES.highfive, .22 + .1 * sin(T * 2.8));
+  }
+  kid(ax, ay, asc, { team: 0, id: 1, pose: apose, mood: amood, faceDir: afd, phase: .8, bob: abob, addJump: jump });
+  numBadge(ax, ay - 263 * asc - 18, 1, 0);
+  // 跑步虚线尾迹
+  if (t > 2.95 && t < 5.35) {
+    alpha(.65);
+    for (let k = 0; k < 8; k++) {
+      const u = sat((t - 2.95) / 2.4) - k * .035;
+      if (u <= 0) break;
+      const tx = mix(566, 1392, u), ty = floorY + 46 * Math.sin(PI * u * .92) + 86;
+      dot(tx, Math.min(856, ty), 5.5 - k * .4, '#f6b23a', white, 2.2);
+    }
+    end();
+  }
+
+  // 击掌的瞬间
+  if (t >= 2.16 && t < 2.95) {
+    const k = seg(t, 2.16, 2.85);
+    alpha(1 - E(k, .55, 1));
+    burst(654, 608, t - 2.16, 85, 12);
+    at(654, 500 - 16 * E(k, 0, .35), .9 + .2 * E(k, 0, .3));
+    pillText(0, 0, en ? 180 : 152, 50, L('击掌！', 'High-five!'), '#e94b3c', white, 27, white, 4.5, 24);
+    end(); end();
+  }
+  // 第 2 组拍杯的 +1
+  if (qdt >= 0) verdict(330, 372, L('拍杯 +1', 'Cup tap +1'), true, bounce(seg(qdt, 0, .36)));
+  // 开始时的 +1（第 1 组刚拍完）
+  if (t < .9) {
+    alpha(1 - E(t, .4, .88));
+    verdict(330, 372, L('拍杯 +1', 'Cup tap +1'), true, bounce(seg(t, 0, .25)));
+    end();
+  }
+
+  // 底部步骤条
+  const step = t < .85 ? 0 : t < 2.95 ? 1 : (qdt >= 0 ? 0 : 2);
+  stepTracker(
+    en ? ['Tap “cup” +1', 'High-five the front', 'Run to the very back'] : ['拍杯 +1', '和队首击掌', '跑到队尾'],
+    step, 858
+  );
+}
+
+/* ============================================================
+   Scene 6 · 做错了？留在台上重来一轮（48.5–60.5s）
+   ============================================================ */
+function mistakeScene(t) {
+  stageCream();
+  if (t < 4.05) title(L('做错了？留在台上重来一轮！', 'Wrong move? Stay up and go again!'), L('没做对就不能击掌，留在台上等下一轮全部做对再交接。', 'No high-five until it’s right. Stay on stage and complete another full round.'));
+  else title(L('全部做对，才能击掌交接', 'Get it all right, then high-five'), L('这一轮动作全对并拍中 cup，才能击掌、排到队尾。', 'Finish the round correctly and tap “cup”, then high-five and join the back.'));
+
+  host(136, 792, .95, { addJump: 3 * Math.abs(sin(T * 3)) });
+  hostSpark(240, 540, T);
+
+  const px = 710, floorY = 792, ps = 1.3;
+  pedestal(1000, 700, 1.0, '#ffca46');
+  const hit = 7.25, dt = t - hit;
+  const wob = dt >= 0 && dt < .9 ? .06 * sin(dt * 27) * (1 - E(dt, 0, .9)) : 0;
+  cup(1000, 700, 1.2, { rot: wob, rings: dt >= 0 && dt < 1.3 ? 2 : 0 });
+  if (dt >= 0) burst(992, 452, dt, 190, 24);
+
+  // 三名等待队员（编号 2、3、4）
+  const qBase = [1330, 1420, 1510];
+  for (let k = 0; k < 3; k++) {
+    const id = k + 2;
+    let x = qBase[k], pose = POSES.stand, mood = 'smile', bob = 0, jump = 0, fd = -1;
+    if (id === 2) {
+      // 第一次想击掌，被“叫停”
+      const stepUp = E(t, 1.6, 2.05) * (1 - E(t, 2.55, 3.0));
+      x -= 20 * stepUp;
+      const hiTry = E(t, 1.75, 2.08) * (1 - E(t, 2.65, 2.95));
+      pose = blendPose(POSES.stand, HI_LEFT_MEET, hiTry * .9);
+      if (t >= 7.85) {
+        // 举起手准备击掌，击掌后归位到队首
+        const hi = E(t, 8.72, 9.02) * (1 - E(t, 9.6, 9.96));
+        pose = blendPose(POSES.stand, HI_LEFT_MEET, hi);
+        mood = t > 8.7 && t < 9.8 ? 'happy' : 'smile';
+        if (t > 9.45) {
+          x = mix(1330, 1270, E(t, 9.45, 10.35));
+          if (t > 9.9 && t < 10.35) {
+            const ph = (t - 9.9) * 13;
+            pose = blendPose(POSES.stand, runPose(ph, .8), 1);
+            bob = -Math.abs(sin(ph)) * 3;
+          }
+        }
+      }
+    } else {
+      // 击掌后整体前移一格
+      const dest = [1270, 1362, 1454][k];
+      const mv = E(t, 9.55 + (k - 1) * .06, 10.4 + (k - 1) * .06);
+      x = mix(qBase[k], dest, mv);
+      if (t > 9.55 && t < 10.5) { const ph = (t - 9.55) * 13 + k; pose = blendPose(POSES.stand, runPose(ph, .7), 1); bob = -Math.abs(sin(ph)) * 3; }
+    }
+    kid(x, floorY, .8, { team: 0, id, pose, mood, faceDir: fd, phase: id * 1.2, bob, addJump: jump });
+    numBadge(x, floorY - 263 * .8 - 18, id, 0);
+  }
+
+  // 第 1 组：听完 cup 却做错 → 留在台上 → 重做一轮全对 → 击掌去队尾
+  let pose = POSES.stand, mood = 'focus', x = px, y = floorY, s = ps, bob = 0, jump = 0, fd = 1;
+  if (t < 1.15) {
+    // 喊的是 cup，却把手放到头上（做错动作）
+    const k = E(t, .45, .85);
+    pose = blendPose(POSES.stand, POSES.head, k);
+  } else if (t < 1.65) {
+    pose = POSES.head; mood = 'wow';
+  } else if (t < 2.75) {
+    const k = E(t, 1.65, 2.0);
+    pose = blendPose(POSES.head, POSES.stand, k); mood = 'sad';
+  } else if (t < 4.2) {
+    pose = POSES.stand; mood = 'sad';
+  } else if (t < 5.25) {
+    const k = E(t, 4.2, 4.5) * (1 - E(t, 4.98, 5.23));
+    pose = blendPose(POSES.stand, POSES.knee, k); mood = 'focus';
+  } else if (t < 6.42) {
+    const k = E(t, 5.25, 5.55) * (1 - E(t, 6.15, 6.4));
+    pose = blendPose(POSES.stand, POSES.head, k); mood = 'focus';
+  } else if (t < 7.85) {
+    const k = E(t, 6.42, 6.9) * (1 - E(t, 7.65, 7.85));
+    pose = blendPose(POSES.stand, TAP_RIGHT, k);
+    mood = dt >= 0 ? 'happy' : 'focus';
+  } else if (t < 9.42) {
+    // 跑去和队首击掌
+    const u = E(t, 7.85, 8.82);
+    x = mix(px, 1132, u); y = floorY + 30 * Math.sin(PI * u * .9); s = mix(ps, 1.2, u);
+    if (t < 8.82) { const ph = (t - 7.85) * 13; pose = blendPose(POSES.stand, runPose(ph, 1), 1); bob = -Math.abs(sin(ph)) * 4; mood = 'happy'; }
+    else { pose = blendPose(POSES.stand, { lh: [-54, -96], rh: [96, -196], lb: [-74, -76], rb: [92, -166], lf: [-20, 0], rf: [20, 0], lean: .03, jump: 0 }, E(t, 8.82, 9.12)); mood = 'happy'; }
+  } else {
+    // 跑到队尾
+    const u = E(t, 9.42, 10.75);
+    x = mix(1132, 1546, u);
+    y = mix(floorY, floorY, u) + 34 * Math.sin(PI * u * .8);
+    s = mix(1.2, .8, u);
+    if (t < 10.75) { const ph = (t - 9.42) * 13; pose = blendPose(POSES.stand, runPose(ph, 1), 1); bob = -Math.abs(sin(ph)) * 4; mood = 'happy'; }
+    else { s = .8; x = 1546; y = floorY; pose = POSES.stand; mood = 'happy'; }
+  }
+  kid(x, y, s, { team: 0, id: 1, pose, mood, phase: 1.1, bob, addJump: jump });
+  numBadge(x, y - 263 * s - 18, 1, 0);
+
+  // 对话气泡
+  let bubble;
+  if (t < 4.2) bubble = { w: 300, h: 126, word: 'cup!', fill: '#ffca46', fs: 58, sub: '' };
+  else if (t < 5.25) bubble = { w: 330, h: 126, word: L('再来一轮！', 'Again!'), fill: white, fs: en ? 48 : 46, sub: '' };
+  else if (t < 6.42) bubble = { w: 320, h: 132, word: 'knee!', fill: white, fs: 54, sub: en ? '' : '膝盖' };
+  else if (t < 6.95) bubble = { w: 320, h: 132, word: 'head!', fill: white, fs: 54, sub: en ? '' : '头' };
+  else if (t < 9.05) bubble = { w: 320, h: 132, word: 'cup!', fill: '#ffca46', fs: 58, sub: en ? '' : '拍杯' };
+  else bubble = { w: 320, h: 122, word: L('下一位！', 'Next up!'), fill: white, fs: en ? 48 : 46, sub: '' };
+  const bst = t < 4.2 ? 0 : t < 5.25 ? 4.2 : t < 6.42 ? 5.25 : t < 6.95 ? 6.42 : t < 9.05 ? 6.95 : 9.05;
+  callBubble(386, 372, bubble.w, bubble.h, bubble.word, bubble.sub, { fs: bubble.fs, subFs: 24, fill: bubble.fill, sc: bounce(seg(t, bst + .02, bst + .34)), tail: 32 });
+
+  // 判定提示区（右上）
+  const vx = 1280;
+  if (t >= 1.02 && t < 7.2) {
+    verdict(vx, 338, L('做错啦！', 'Wrong!'), false, bounce(seg(t, 1.02, 1.38)));
+    const u = bounce(seg(t, 1.5, 1.9));
+    if (u > 0) {
+      at(vx, 418, u);
+      pillText(0, 0, en ? 420 : 360, 52, L('留在台上，重新再做一轮', 'Stay up — repeat the round'), '#173247', cream, en ? 23 : 25, '#173247', 4.2, 24);
+      end();
+    }
+  } else if (dt >= 0) {
+    verdict(vx, 338, L('全部做对！', 'All correct!'), true, bounce(seg(dt, 0, .36)));
+    const u = bounce(seg(dt, .32, .68));
+    if (u > 0) {
+      at(vx, 418, u);
+      pillText(0, 0, en ? 320 : 280, 52, L('可以击掌啦！', 'Now high-five!'), '#128f6c', white, en ? 24 : 26, white, 4.2, 24);
+      end();
+    }
+  }
+  // 第一次想击掌时的“先别击掌”红牌
+  if (t >= 1.98 && t < 2.86) {
+    const u = bounce(seg(t, 1.98, 2.3)) * (1 - E(t, 2.66, 2.86));
+    alpha(Math.min(1, u * 1.6));
+    at(1312, 506, Math.min(1.05, u), .03);
+    pillText(0, 0, en ? 200 : 180, 52, L('先别击掌！', 'Not yet!'), '#d93a32', white, en ? 24 : 26, white, 4.5, 24);
+    end(); end();
+  }
+  // 击掌星芒
+  if (t >= 9.08 && t < 9.85) {
+    const k = seg(t, 9.08, 9.78);
+    alpha(1 - E(k, .55, 1));
+    burst(1246, 564, t - 9.08, 82, 12);
+    at(1242, 500 - 14 * E(k, 0, .3), .9 + .18 * E(k, 0, .3));
+    pillText(0, 0, en ? 180 : 152, 50, L('击掌！', 'High-five!'), '#e94b3c', white, 27, white, 4.5, 24);
+    end(); end();
+  }
+}
+
+/* ============================================================
+   Scene 7 · 四队同时开拍（60.5–69.5s）
+   ============================================================ */
+function laneStrip(y, ti, x, w = 1512) {
+  const tm = TEAMS[ti];
+  box(40, y - 88, 1520, 126, 52, tm.soft, white, 6);
+  box(58, y - 60, 116, 48, 19, tm.c[1], ink, 4.5);
+  txt(en ? tm.en : tm.zh, 116, y - 35, en ? 26 : 28, white, 900, 96);
+  g.setLineDash([10, 13]);
+  line(500, y + 22, 944, y + 22, tm.c[3], 4);
+  g.setLineDash([]);
+  path(`M936 ${y + 10} L954 ${y + 22} L936 ${y + 34}`, null, tm.c[3], 5);
+}
+function raceScene(t) {
+  stageCream();
+  if (t < 4.8) title(L('拍中 cup，就算 +1！', 'Tap “cup” for +1!'), L('4 大组同时开拍：其他口令做动作，听到 cup 才拍杯。', 'All 4 teams play at once: act on other calls, tap only on “cup”.'));
+  else title(L('做错动作，不计分！', 'Wrong move? No point!'), L('记分员累计每队有效拍杯次数，最后看谁最多。', 'The scorekeeper counts valid cup taps. Most taps at the end wins!'));
+
+  const ys = [378, 516, 654, 792];
+  const finals = [20, 24, 21, 18]; // 红 20, 黄 24, 绿 21, 蓝 18 → 结果：黄 24 第一
+  const pattern = ['knee', 'cup', 'head', 'jump', 'cup', 'arm', 'foot', 'cup'];
+  const offsets = [0, .2, .38, .14];
+  const beat = .62;
+
+  for (let i = 0; i < 4; i++) {
+    const tm = TEAMS[i], y = ys[i];
+    const inU = E(t, .05 + i * .08, .55 + i * .08);
+    alpha(inU);
+    laneStrip(y, i);
+
+    // 等待的 6 个小组
+    for (let k = 0; k < 6; k++) {
+      kid(224 + k * 50, y + 20, .25, { team: i, id: k + 2, mood: 'smile', shadowOn: false, phase: k + i, addJump: 2.5 * Math.abs(sin(T * 4.2 + k + i)) });
+    }
+
+    // 当前节拍与口令
+    const stepF = (Math.max(0, t) + offsets[i]) / beat;
+    const stepIdx = Math.floor(stepF);
+    const lt = (stepF - stepIdx) * beat;
+    const cmd = pattern[stepIdx % pattern.length];
+    const cycle = Math.floor(stepIdx / pattern.length);
+    const err = (i === 2 && cmd === 'cup' && (stepIdx % pattern.length) === 4 && cycle === 1);
+    // 绿队做错这一拍不计分：分数在此处停一下
+    const errAt = 12 * beat - offsets[2];
+    const pNorm = E(Math.max(0, t), .6, 8.45);
+    const pErr = t < errAt ? E(Math.max(0, t), .6, errAt) * (18 / finals[2])
+      : t < errAt + .66 ? 18 / finals[2]
+      : mix(18 / finals[2], 1, E(t, errAt + .66, 8.45));
+
+    // 节拍姿势
+    let pose = POSES.stand, mood = 'focus', hop = 0;
+    const kIn = E(lt, .04, .2) * (1 - E(lt, .42, .58));
+    if (cmd === 'cup') {
+      if (err) {
+        pose = blendPose(POSES.stand, POSES.head, kIn); mood = lt < .46 ? 'wow' : 'sad';
+      } else {
+        pose = blendPose(POSES.stand, TAP_RIGHT, kIn); mood = lt < .46 ? 'happy' : 'focus';
+      }
+    } else {
+      pose = blendPose(POSES.stand, POSES[cmd], kIn);
+      if (cmd === 'jump') hop = 20 * Math.abs(Math.sin(PI * sat(lt / .56))) * (kIn > 0 ? 1 : 0);
+      mood = lt < .46 ? 'focus' : 'smile';
+    }
+    const bob = 2 * Math.abs(sin(T * 5 + i));
+    kid(1012, y + 20, .38, { team: i, id: 1, pose, mood, faceDir: 1, phase: 1.3 + i, addJump: hop, bob });
+    numBadge(1012, y - 80, 1, i, .74);
+
+    // 指令气泡（小，放在当前队员左侧，避免挡住脑袋）
+    const isCup = cmd === 'cup';
+    const bx = 876, by = y - 36;
+    box(bx - 59 + 2, by - 21 + 4, 118, 42, 15, 'rgba(15,36,52,.14)');
+    path(`M${bx + 54} ${by - 10} L${bx + 72} ${by} L${bx + 54} ${by + 10}Z`, isCup ? '#ffca46' : white, ink, 4.2);
+    box(bx - 59, by - 21, 118, 42, 15, isCup ? '#ffca46' : white, ink, 4.2);
+    txt(cmd + (isCup ? '!' : ''), bx, by - 1, 25, ink, 900, 104);
+    if (isCup && err && lt < .55) {
+      at(bx, y + 5, bounce(seg(lt, 0, .2)));
+      pillText(0, 0, en ? 112 : 100, 38, L('做错啦', 'Wrong!'), '#d93a32', white, 19, white, 3.2, 18);
+      end();
+    }
+
+    // 小台子 + 杯子
+    miniStand(1106, y + 28, tm.c[3]);
+    const tapped = isCup && !err && lt < .5 && (t + offsets[i]) > .7;
+    const wob = tapped ? .06 * sin(lt * 42) * (1 - E(lt, 0, .5)) : 0;
+    cup(1106, y - 6, .33, { rot: wob, rings: tapped && lt < .32 ? 1 : 0 });
+
+    // 计分面板
+    const prog = i === 2 ? pErr : pNorm;
+    const bumps = isCup && !err && lt < .35 ? 1 + .05 * sin(lt * 30) : 1;
+    const score = Math.round(finals[i] * prog);
+    box(1242, y - 60, 304, 88, 25, white, ink, 4.5);
+    txt(L('拍杯次数', 'CUP TAPS'), 1312, y - 43, en ? 17 : 18, '#63798a', 800, 130);
+    txt(String(score).padStart(2, '0'), 1312, y - 12, 52, tm.c[1], 900, 118);
+    box(1378, y - 44, 144, 56, 18, tm.soft);
+    txt(en ? tm.en.toUpperCase() : tm.zh, 1450, y - 15, en ? 24 : 26, tm.c[2], 900, 128);
+    // 计分高亮条
+    const barW = 132 * (score / 28);
+    box(1384, y + 20, 132, 7, 3.5, '#eadbc4');
+    box(1384, y + 20, barW, 7, 3.5, tm.c[0]);
+    if (bumps > 1) {
+      alpha(.85); at(1262, y - 46, bumps);
+      txt('+1', 0, 0, 30, '#128f6c', 900, 70, white, 5);
+      end(); end();
+    }
+    end();
+  }
+}
+
+/* ============================================================
+   Scene 8 · 结果：拍杯最多获胜（69.5–77.5s）
+   ============================================================ */
+function resultsScene(t) {
+  brightBackdrop(800);
+  title(L('拍 cup 次数最多的队伍获胜！', 'Most cup taps wins the game!'), L('黄队以 24 次拍杯拿下第一，蓝、红、绿队紧随其后。', 'Gold takes first with 24 taps — Blue, Red and Green close behind.'));
+
+  // 小标题
+  at(800, 244, 1);
+  pillText(0, 0, en ? 330 : 300, 48, L('最终拍杯次数', 'FINAL CUP TAPS'), '#ffca46', ink, en ? 23 : 25, ink, 4.5, 24);
+  end();
+
+  const board = [
+    { idx: 1, score: 24, champ: true },
+    { idx: 3, score: 21, champ: false },
+    { idx: 0, score: 20, champ: false },
+    { idx: 2, score: 18, champ: false }
+  ];
+  for (let k = 0; k < 4; k++) {
+    const it = board[k], tm = TEAMS[it.idx], x = 305 + k * 330;
+    const u = bounce(seg(t, .25 + k * .14, .72 + k * .14));
+    if (u <= 0) continue;
+    at(x, 380, .86 + .14 * u, k === 0 ? -.02 : 0);
+    if (it.champ) {
+      alpha(.3 + .1 * sin(T * 4));
+      dot(0, 10, 176 + 8 * sin(T * 3), '#ffca46');
+      end();
+      // 小皇冠
+      path('M-44 -114 L-30 -142 L-10 -122 L0 -152 L10 -122 L30 -142 L44 -114 Z', '#ffca46', ink, 4.5);
+      dot(-44, -112, 6, '#ffca46', ink, 3.5); dot(44, -112, 6, '#ffca46', ink, 3.5); dot(0, -152, 6, '#ffca46', ink, 3.5);
+    }
+    box(-140, -90, 280, 178, 28, it.champ ? '#ffca46' : tm.c[1], ink, 6);
+    if (it.champ) box(-132, -82, 264, 162, 23, '#fff4d4');
+    box(-132, -82, 264, 162, 23, it.champ ? '#fff4d4' : tm.c[0], it.champ ? null : ink, 5);
+    // 队伍名
+    box(-118, -68, 118, 42, 16, it.champ ? tm.c[1] : white, ink, 4);
+    txt(en ? tm.en : tm.zh, -59, -46, en ? 22 : 23, it.champ ? white : tm.c[2], 900, 100);
+    // 大数字
+    txt(String(it.score).padStart(2, '0'), 80, -24, 78, it.champ ? tm.c[1] : cream, 900, 96, it.champ ? '' : ink, 0);
+    txt(L('次拍杯', 'CUP TAPS'), 78, 48, en ? 20 : 23, it.champ ? tm.c[2] : cream, 800, 100);
+    if (it.champ) {
+      box(-70, -106, 140, 38, 19, ink, ink, 4);
+      txt(L('冠军', 'WINNER'), 0, -88, 22, '#ffca46', 900, 128);
+    }
+    end();
+  }
+
+  // 领奖台 / 奖杯 / 欢呼的小选手
+  const cheer = [
+    [1, 268, 822, .82, 0], [0, 430, 826, .9, 2],
+    [3, 1170, 826, .9, 3], [2, 1332, 822, .82, 1]
+  ];
+  for (const [ti, x, y, s, ph] of cheer) {
+    const h = Math.max(0, sin(t * 4.5 + ph)) ** 2;
+    kid(x, y, s, { team: ti, id: ti + 3, mood: 'cheer', faceDir: x < 800 ? 1 : -1, addJump: 26 * h, phase: ti * 1.1, pose: blendPose(POSES.stand, POSES.highfive, .35 + .25 * h) });
+  }
+  oval(800, 816, 128, 22, 'rgba(15,36,52,.17)');
+  trophy(800, 806 - 7 * sin(t * 2.8), 1.14);
+  for (let i = 0; i < 5; i++) {
+    burst(800 + (i % 2 === 0 ? 1 : -1) * (i % 3 === 0 ? 600 : 380), 410, (t + .7 * i) % 2.35, 210, 18);
+  }
+  glint(886, 536, 20 + 5 * cos(t * 5), '#ffca46');
+  glint(700, 614, 14 + 5 * sin(t * 4), '#ffca46');
+  glint(562, 300, 13 + 4 * sin(t * 4.5), '#ffca46');
+  glint(1064, 330, 12 + 4 * cos(t * 4), '#ffca46');
+}
+
+/* ============================================================
+   Scene 9 · 五步规则回顾（77.5–86s）
+   ============================================================ */
+function recapScene(t) {
+  stageCream();
+  title(L('记住这五步，就可以开场！', 'Five things to remember — then play!'), L('做错留在台上来一轮；最后拍 cup 次数最多的队伍获胜！', 'Mistake? Stay up for another round. Most cup taps at the end wins!'));
+
+  const steps = en
+    ? [['4 big teams', '8 small groups'], ['Listen & act', 'on each call'], ['Only “cup”', 'means tap +1'], ['High-five first', 'then join the back'], ['Wrong? Stay up', 'and repeat the round']]
+    : [['4 大组', '每组 8 小组'], ['听指令', '先做动作'], ['只有 cup', '才拍杯 +1'], ['拍完击掌', '再排到队尾'], ['做错要留在台上', '重做一轮再交接']];
+  const xs = [238, 519, 800, 1081, 1362], cy = 492, R = 126;
+  const allOn = t > 5.45;
+
+  for (let i = 0; i < 5; i++) {
+    const st = .3 + i * .68;
+    const u = bounce(seg(t, st, st + .5));
+    if (u <= 0) continue;
+    const active = allOn || (t >= st + .15 && t < st + .92);
+    const x = xs[i];
+    at(x, cy, .86 + .14 * u);
+
+    // 底座
+    dot(0, 8, R + 11, active ? '#ffd978' : '#f1d9b6');
+    dot(0, 0, R, active ? '#fff1bd' : '#fffaf0', active ? '#eb9b22' : '#ffffff', 8);
+
+    // 每个徽章里的小插画
+    if (i === 0) {
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 8; r++) {
+          const px = -57 + c * 38, py = -62 + r * 15.6;
+          dot(px, py + 2, 6.6, 'rgba(15,36,52,.12)');
+          dot(px, py, 6.2, TEAMS[c].c[0], ink, 2);
+        }
+      }
+      at(0, 86, 1); pillText(0, 0, 86, 34, '4 × 8', '#ffca46', ink, 21, ink, 3.4, 17); end();
+    } else if (i === 1) {
+      at(0, -52, 1);
+      pillText(0, 0, 116, 42, 'knee', white, ink, 25, ink, 4, 16);
+      end();
+      kid(-14, 104, .46, { team: 0, id: 2, pose: blendPose(POSES.stand, POSES.knee, .55 + .45 * Math.sin(T * 3.2 + 1)), mood: 'focus', shadowOn: false, phase: .7 });
+      glint(64, 16, 10 + 3 * sin(T * 4), '#f0a321');
+    } else if (i === 2) {
+      at(0, 82, .54);
+      cup(0, 46, 1, { shadow: false, rings: 1 });
+      end();
+      at(0, -66, 1 + .04 * sin(T * 5));
+      pillText(0, 0, 126, 46, 'cup!', '#ffca46', ink, 28, ink, 4.2, 18);
+      end();
+      dot(64, -4, 24, '#128f6c', white, 4.5);
+      txt('+1', 64, -5, 22, white, 900);
+    } else if (i === 3) {
+      kid(-46, 98, .46, { team: 0, id: 1, pose: blendPose(POSES.stand, HI_LEFT_MEET, .7 + .3 * Math.sin(T * 4)), mood: 'happy', shadowOn: false, phase: 1 });
+      kid(46, 98, .46, { team: 0, id: 2, pose: blendPose(POSES.stand, HI_RIGHT_MEET, .7 + .3 * Math.sin(T * 4)), mood: 'happy', faceDir: -1, shadowOn: false, phase: 2 });
+      burst(0, 34, (T % 1.6), 46, 8);
+      glint(0, 12, 13 + 4 * sin(T * 5), '#e94b3c');
+    } else {
+      kid(-26, 102, .46, { team: 0, id: 3, pose: POSES.stand, mood: 'sad', shadowOn: false, phase: 2.2 });
+      dot(44, -36, 30, '#d93a32', ink, 4.5);
+      line(32, -48, 56, -24, white, 7); line(32, -24, 56, -48, white, 7);
+      // 重来箭头
+      g.save(); g.strokeStyle = '#d89114'; g.lineWidth = 8; g.lineCap = 'round';
+      g.beginPath(); g.arc(68, 42, 23, -.28 * PI, 1.02 * PI); g.stroke(); g.restore();
+      path('M37 34 L46 14 L58 35 Z', '#d89114');
+    }
+
+    // 步骤序号
+    dot(0, -R + 4, 35, active ? '#e94b3c' : ink, white, 5);
+    txt(String(i + 1), 0, -R + 3, 40, white, 900);
+
+    // 两行说明
+    txt(steps[i][0], 0, 178, en ? 27 : 31, ink, 900, 248);
+    txt(steps[i][1], 0, 216, en ? 25 : 29, '#3c5868', 800, 248);
+    end();
+  }
+
+  // 获胜条件横幅
+  const ru = bounce(seg(t, 5.45, 5.95));
+  if (ru > 0) {
+    at(800, 778, .9 + .1 * ru);
+    pillText(0, 0, en ? 520 : 540, 60, L('拍 cup 次数最多的队伍获胜！', 'Most cup taps wins the game!'), '#173247', '#ffd66b', en ? 28 : 31, '#ffca46', 4.5, 30);
+    star(-292, 0, 15, '#ffca46', ink, 3.4); star(292, 0, 15, '#ffca46', ink, 3.4);
+    end();
+  }
+  for (let i = 0; i < 3; i++) {
+    const k = (t - 5.5 - i * .16) / 1.6;
+    if (k > 0 && k < 1) burst([330, 800, 1270][i], 748, k * 1.6, 140, 16);
+  }
+}
+
+/* ============================================================
+   时间轴渲染
+   ============================================================ */
+const SCENES = [cover, setupScene, actionScene, cupRuleScene, relayScene, mistakeScene, raceScene, resultsScene, recapScene];
+function paintFilm(sec) {
+  T = Math.min(duration, Math.max(0, sec));
+  g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.imageSmoothingQuality = 'high';
+  g.globalAlpha = 1;
+  const i = chapterAt(T), t = T - CH[i][0];
+  SCENES[i](t);
+}
+
+/* ============================================================
+   播放器控制（沿用同系列规则动画的操作方式）
+   ============================================================ */
+const $ = n => document.getElementById(n);
+const ui = $('player'), scr = $('screen'), nav = $('chapterMenu');
+const icons = {
+  play: '<path fill="currentColor" stroke="none" d="M6 3Q6 1 8 2L22 11Q23.5 12 22 13L8 22Q6 23 6 21Z"/>',
+  pause: '<path d="M8 5V19M16 5V19" stroke-width="5"/>',
+  prev: '<path d="M5 5V19"/><path fill="currentColor" d="M19 5L9 12L19 19Z"/>',
+  next: '<path d="M19 5V19"/><path fill="currentColor" d="M5 5L15 12L5 19Z"/>',
+  again: '<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/>',
+  step: '<path d="M4 5v14l10-7Z"/><path d="M19 5v14"/>',
+  list: '<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',
+  full: '<path d="M3 9V3H9M15 3h6v6M21 15h6v-6M9 21H3v-6"/>',
+  small: '<path d="M3 9h6V3M15 3v6h6M21 15h-6v6M9 21v-6H3"/>',
+  lang: '<circle cx="12" cy="12" r="9.3"/><path d="M3 12h18M12 3Q3 12 12 21Q21 12 12 3"/>'
+};
+const icon = n => '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[n] + '</svg>';
+let pos = 0, playing = false, mode = true, speed = 1, stepIndex = -1, prevTime = 0, request = 0, pausedAtStep = false, drag = false, wasPlaying = false, tipTimer, idleTimer;
+
+function stamp(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
+function button(id, label, svg = '', text = '') {
+  const btn = $(id); btn.title = label; btn.setAttribute('aria-label', label);
+  btn.innerHTML = (svg ? icon(svg) : '') + (text ? '<b>' + text + '</b>' : '');
+}
+function flash(text) {
+  clearTimeout(tipTimer); $('hint').hidden = false; $('hint').textContent = text;
+  tipTimer = setTimeout(() => $('hint').hidden = true, 1650);
+}
+function relabel() {
+  const titleStr = en ? 'Cup Tap · Reflex Party Game' : '捡杯杯 · 反应力接力赛';
+  document.documentElement.lang = en ? 'en' : 'zh-CN';
+  document.title = titleStr;
+  canvas.setAttribute('aria-label', titleStr);
+  scr.setAttribute('aria-label', L('动画演示，按空格播放或暂停', 'Animated rules. Press Space to play or pause.'));
+  button('start', L('播放演示', 'Play demo'), 'play', L('播放演示', 'Play demo'));
+  button('prev', L('上一步（←）', 'Previous chapter (←)'), 'prev');
+  button('next', L('下一步（→）', 'Next chapter (→)'), 'next');
+  button('again', L('重播本节（R）', 'Replay chapter (R)'), 'again');
+  button('lang', L('切换到英文', 'Switch to Chinese'), 'lang', L('EN', '中文'));
+  button('stepMode', L('分步讲解，每节结束自动暂停', 'Pause after each chapter'), 'step', L('分步讲解', 'Step mode'));
+  $('seek').setAttribute('aria-label', L('播放进度', 'Playback position'));
+  $('seek').max = duration;
+  $('total').textContent = ' / ' + stamp(duration);
+  $('speeds').title = L('播放速度', 'Playback speed');
+  nav.setAttribute('aria-label', L('选择章节', 'Select a chapter'));
+  nav.replaceChildren(); $('bar').replaceChildren();
+  CH.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.innerHTML = '<span>' + stamp(a[0]) + '</span>' + a[en ? 2 : 1];
+    btn.onclick = () => { menu(false); jump(i, true); };
+    nav.append(btn);
+    const b = document.createElement('span');
+    b.style.flexGrow = (CH[i + 1]?.[0] ?? duration) - a[0];
+    b.append(document.createElement('i'));
+    $('bar').append(b);
+  });
+  updateButtons(); stepIndex = -1; showFrame();
+}
+function updateButtons() {
+  const done = pos >= duration;
+  button('play', playing ? L('暂停（空格）', 'Pause (Space)') : done ? L('重新播放', 'Replay') : L('播放（空格）', 'Play (Space)'), playing ? 'pause' : done ? 'again' : 'play');
+  button('fullscreen', ui.classList.contains('full') ? L('退出全屏（F）', 'Exit full screen (F)') : L('全屏（F）', 'Full screen (F)'), ui.classList.contains('full') ? 'small' : 'full');
+  $('stepMode').setAttribute('aria-pressed', String(mode));
+  $('start').hidden = playing || pos > .01;
+}
+function showFrame() {
+  paintFilm(pos);
+  const i = chapterAt(pos);
+  $('seek').value = pos;
+  $('now').textContent = stamp(pos);
+  $('start').hidden = playing || pos > .01;
+  if (stepIndex !== i) {
+    stepIndex = i;
+    const n = CH[i][en ? 2 : 1];
+    button('steps', L('章节目录', 'Chapters') + ' · ' + n, 'list', n);
+    $('reading').textContent = n;
+    Array.from(nav.children).forEach((x, j) => j === i ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'));
+    $('prev').disabled = i === 0;
+    $('next').disabled = i === CH.length - 1;
+  }
+  Array.from($('bar').children).forEach((el, j) => {
+    el.firstChild.style.width = (100 * seg(pos, CH[j][0], CH[j + 1]?.[0] ?? duration)) + '%';
+  });
+  $('seek').setAttribute('aria-valuetext', CH[i][en ? 2 : 1] + ' ' + stamp(pos));
+}
+function tick(time) {
+  if (!playing) return;
+  const dt = Math.max(0, (time - prevTime) / 1000) * speed; prevTime = time;
+  const endOf = CH[stepIndex + 1]?.[0] ?? duration;
+  if (mode && endOf < duration && pos + dt >= endOf) {
+    pos = endOf - .001; pausedAtStep = true; showFrame(); stop();
+    flash(L('已暂停，按空格或点画面继续', 'Press Space or tap to continue'));
+    return;
+  }
+  pos = Math.min(duration, pos + dt); showFrame();
+  if (pos >= duration) { stop(); return; }
+  request = requestAnimationFrame(tick);
+}
+function stop() { playing = false; cancelAnimationFrame(request); updateButtons(); wake(); }
+function play() {
+  if (playing) return;
+  if (pos >= duration) pos = 0;
+  else if (pausedAtStep) pos = CH[stepIndex + 1]?.[0] ?? 0;
+  pausedAtStep = false; menu(false); $('hint').hidden = true; playing = true;
+  showFrame(); updateButtons();
+  prevTime = performance.now(); request = requestAnimationFrame(tick); wake();
+}
+function toggle() { playing ? stop() : play(); }
+function jump(i, start = true) {
+  if (i < 0 || i >= CH.length) return;
+  stop(); pos = CH[i][0]; pausedAtStep = false; showFrame(); if (start) play();
+}
+function menu(on) {
+  nav.hidden = !on; $('steps').setAttribute('aria-expanded', String(on));
+  if (on) { const c = nav.children[stepIndex]; if (c) nav.scrollTop = c.offsetTop - nav.clientHeight * .4; }
+  wake();
+}
+function wake() {
+  ui.classList.remove('idle'); clearTimeout(idleTimer);
+  if ((playing || pos > .01) && nav.hidden && !drag) idleTimer = setTimeout(() => ui.classList.add('idle'), 2450);
+}
+function switchScreen(v) { ui.classList.toggle('full', v); updateButtons(); wake(); }
+async function fullscreen() {
+  if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+  if (ui.classList.contains('full')) { switchScreen(false); return; }
+  try { await ui.requestFullscreen(); } catch { switchScreen(true); }
+}
+document.addEventListener('fullscreenchange', () => switchScreen(!!document.fullscreenElement));
+$('fullscreen').onclick = fullscreen;
+$('lang').onclick = () => { en = !en; menu(false); $('hint').hidden = true; relabel(); };
+$('play').onclick = toggle;
+$('start').onclick = e => { e.stopPropagation(); play(); };
+$('prev').onclick = () => jump(stepIndex - 1);
+$('next').onclick = () => jump(stepIndex + 1);
+$('again').onclick = () => jump(stepIndex);
+scr.onclick = () => { if (!nav.hidden) { menu(false); return; } toggle(); };
+$('steps').onclick = () => menu(nav.hidden);
+$('speeds').onclick = () => {
+  const rates = [1, 1.25, 1.5, .75];
+  speed = rates[(rates.indexOf(speed) + 1) % 4];
+  $('speeds').textContent = speed + '×';
+  flash(L('播放速度 ', 'Playback speed ') + speed + '×');
+};
+$('stepMode').onclick = () => {
+  mode = !mode; updateButtons();
+  flash(mode ? L('每节结束自动暂停', 'Pause after each chapter') : L('连续播放', 'Continuous play'));
+};
+$('seek').onpointerdown = () => { drag = true; wasPlaying = playing; stop(); };
+$('seek').oninput = e => { pos = Number(e.target.value); pausedAtStep = false; showFrame(); updateButtons(); };
+function endDrag() { if (drag) { drag = false; if (wasPlaying && pos < duration) play(); } }
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+document.addEventListener('pointerdown', e => {
+  if (!nav.hidden && !nav.contains(e.target) && !$('steps').contains(e.target)) menu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape') {
+    if (!nav.hidden) menu(false);
+    else if (!document.fullscreenElement) switchScreen(false);
+    return;
+  }
+  if (e.target === $('seek') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const fn = {
+    ' ': toggle,
+    ArrowLeft: () => jump(stepIndex - 1),
+    ArrowRight: () => jump(stepIndex + 1),
+    r: () => jump(stepIndex),
+    f: fullscreen,
+    Home: () => jump(0),
+    End: () => { stop(); pos = duration; showFrame(); updateButtons(); }
+  }[key];
+  if (fn) { e.preventDefault(); if (!e.repeat) fn(); }
+});
+ui.addEventListener('pointermove', wake);
+ui.addEventListener('touchstart', wake, { passive: true });
+ui.addEventListener('focusin', wake);
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
+
+/* 启动（支持 ?lang=en 与 ?t=秒 方便调试预览） */
+(function init() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('lang') === 'en') en = true;
+    else if (q.get('lang') === 'zh') en = false;
+    if (q.has('t')) {
+      const t = Number(q.get('t'));
+      if (Number.isFinite(t)) pos = Math.max(0, Math.min(duration, t));
+    }
+  } catch (e) { /* ignore */ }
+  relabel();
+})();
+</script>
+</body>
+</html>
