@@ -199,7 +199,8 @@ html[data-lang="zh"] .ticket-head .zh-only{font-family:var(--font-body);font-wei
 .ticket-count span{font-size:11.5px;font-weight:700;line-height:1.38;color:#384f56;white-space:nowrap}
 .ticket-list{list-style:none;margin:0;padding:0 0 0 12px;border-left:1.5px dashed rgba(12,40,53,.2);flex:1;min-width:0;display:grid;gap:7px}
 .ticket-list li{display:flex;align-items:center;gap:7px;font-family:var(--font-display);font-size:15px;line-height:1.3;color:var(--ink);min-width:0}
-html[data-lang="en"] .ticket-list li{font-family:var(--font-round);font-weight:600;font-size:13px}
+html[data-lang="en"] .ticket-list li{font-family:var(--font-round);font-weight:600;font-size:11.7px;gap:6px}
+html[data-lang="en"] .ticket-list{gap:6px}
 .ticket-list li i{width:8px;height:8px;border-radius:50%;background:var(--dot,var(--red));flex:none;box-shadow:0 0 0 3px rgba(12,40,53,.06)}
 .ticket-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 .ticket-list li em{font-family:var(--font-round);font-style:normal;font-weight:600;font-size:11px;color:#7f9296;letter-spacing:.06em;flex:none}
@@ -242,7 +243,9 @@ html[data-lang="en"] .section-title h2{font-weight:600;font-size:23px;letter-spa
   transition:background .25s,color .25s,border-color .25s,transform .25s;
 }
 
-.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+/* 奇数张卡片时最后一张居中（日后加到第 5、7 款也能排得整齐） */
+.game-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 12px)}
 
 /* 游戏卡片：整张卡都是链接 */
 .game-card{
@@ -258,6 +261,7 @@ html[data-lang="en"] .section-title h2{font-weight:600;font-size:23px;letter-spa
 }
 .game-card:nth-child(2){animation-delay:.07s}
 .game-card:nth-child(3){animation-delay:.14s}
+.game-card:nth-child(4){animation-delay:.21s}
 @keyframes cardFade{from{opacity:0}to{opacity:1}}
 .game-card:hover{
   transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px);
@@ -296,40 +300,40 @@ html[data-lang="en"] .card-sticker{font-family:var(--font-round);font-weight:700
 
 .card-body{
   flex:1;display:flex;flex-direction:column;
-  padding:18px 20px 18px;
+  padding:20px 24px 20px;
   background:linear-gradient(180deg,#fff8ea 0%,#fbf0de 100%);
 }
 .card-kicker{
   display:flex;align-items:center;gap:7px;
-  margin:0 0 5px;font-size:11.5px;font-weight:700;letter-spacing:.07em;
+  margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.07em;
   color:var(--card-ink);
 }
 .card-kicker::before{content:"";width:16px;height:2.5px;border-radius:3px;background:var(--card-accent);flex:none}
 .card-title{
   margin:0;font-family:var(--font-display);font-weight:400;
-  font-size:clamp(26px,2.3vw,32px);line-height:1.22;letter-spacing:.02em;color:var(--ink);
+  font-size:clamp(28px,2.6vw,34px);line-height:1.22;letter-spacing:.02em;color:var(--ink);
 }
-html[data-lang="en"] .card-title{font-weight:600;letter-spacing:-.01em;line-height:1.14;font-size:clamp(24px,2vw,28px)}
-.card-hook{margin:6px 0 7px;font-size:14px;font-weight:700;line-height:1.5;color:var(--card-ink)}
-.card-desc{margin:0;font-size:14px;line-height:1.7;color:#42565d}
-html[data-lang="en"] .card-desc{font-size:13.6px;line-height:1.64}
-.card-badges{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}
+html[data-lang="en"] .card-title{font-weight:600;letter-spacing:-.01em;line-height:1.14;font-size:clamp(26px,2.2vw,31px)}
+.card-hook{margin:6px 0 8px;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--card-ink)}
+.card-desc{margin:0;font-size:14.5px;line-height:1.72;color:#42565d}
+html[data-lang="en"] .card-desc{font-size:14px;line-height:1.66}
+.card-badges{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:13px 0 0;padding:0}
 .card-badges li{
-  padding:4px 8px;border-radius:8px;
-  font-size:11px;font-weight:600;line-height:1.45;color:#2d4a52;white-space:nowrap;
+  padding:5px 9px;border-radius:8px;
+  font-size:11.5px;font-weight:600;line-height:1.45;color:#2d4a52;white-space:nowrap;
   background:rgba(12,40,53,.065);border:1px solid rgba(12,40,53,.09);
 }
-.card-foot{margin-top:auto;padding-top:14px}
+.card-foot{margin-top:auto;padding-top:16px}
 .play-btn{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  width:100%;padding:7px 7px 7px 18px;border-radius:999px;
+  width:100%;padding:8px 8px 8px 20px;border-radius:999px;
   background:var(--ink);color:#fff8e9;
-  font-size:14px;font-weight:700;letter-spacing:.04em;
+  font-size:14.5px;font-weight:700;letter-spacing:.04em;
   transition:background .3s;
 }
 html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
 .play-arrow{
-  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none;
   background:var(--gold);color:var(--ink);
   transition:transform .38s cubic-bezier(.2,.8,.2,1), background .3s;
 }
@@ -358,6 +362,17 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
 .theme-pickcup .cup-wig{animation:cupWig 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes cupWig{0%,62%,100%{transform:rotate(0deg)}68%{transform:rotate(-2.6deg)}75%{transform:rotate(2.1deg)}82%{transform:rotate(-1.2deg)}89%{transform:rotate(.6deg)}}
 .theme-pickcup:hover .cup-wig{animation-duration:1.6s}
+
+.theme-urps .tile-bob{animation:tileBob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.theme-urps .tile-bob.tb2{animation-delay:-.6s}
+.theme-urps .tile-bob.tb3{animation-delay:-1.2s}
+.theme-urps .tile-bob.tb4{animation-delay:-1.8s}
+.theme-urps .tile-bob.tb5{animation-delay:-2.4s}
+@keyframes tileBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.theme-urps:hover .tile-bob{animation-duration:1.5s}
+.theme-urps .vs-pop{animation:vsPulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes vsPulse{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.09) rotate(6deg)}}
+.theme-urps:hover .vs-pop{animation-duration:1.1s}
 
 /* 更多游戏占位 */
 .more-strip{
@@ -392,10 +407,6 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
 .noscript a{color:var(--gold);font-weight:700}
 
 /* ---------- 响应式 ---------- */
-@media (max-width:1040px){
-  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-  .game-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 11px)}
-}
 @media (max-width:980px){
   .hero{grid-template-columns:1fr;gap:26px;padding-top:26px}
   .ticket{justify-self:start;transform:rotate(-1.4deg);width:min(100%,420px)}
@@ -432,13 +443,13 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
   .card-art{aspect-ratio:16/8}
   .card-no{left:15px;top:13px;font-size:10.5px}
   .card-sticker{right:12px;top:11px;font-size:12px;padding:5px 9px}
-  .card-body{padding:17px 18px 18px}
-  .card-title{font-size:29px}
-  html[data-lang="en"] .card-title{font-size:25px}
-  .card-hook{font-size:13.5px;margin:6px 0 7px}
+  .card-body{padding:20px 22px 20px}
+  .card-title{font-size:clamp(28px,2.6vw,32px)}
+  html[data-lang="en"] .card-title{font-size:clamp(24px,2.2vw,28px)}
+  .card-hook{font-size:14px;margin:6px 0 7px}
   .card-desc{font-size:14px;line-height:1.72}
   html[data-lang="en"] .card-desc{font-size:13.5px;line-height:1.65}
-  .card-badges{gap:6px;margin-top:11px}
+  .card-badges{gap:6px;margin-top:12px}
   .card-badges li{font-size:11px;padding:4px 8px}
   .card-foot{padding-top:14px}
   .play-btn{font-size:14px}
@@ -458,7 +469,6 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .game-card{transform:none!important}
-  #snow{display:none}
 }
 </style>
 </head>
@@ -472,9 +482,9 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
   <span class="glow glow-c"></span>
   <svg class="garland" viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false">
     <path d="M-20 8 Q 360 152 720 88 T 1460 8" fill="none" stroke="#9bb9bd" stroke-opacity=".32" stroke-width="2"/>
-    <g fill="#ffca46"><g transform="translate(79 37)"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-.2s"/><circle cy="17" r="5.5" class="bulb" style="--d:-.2s"/></g><g transform="translate(317 94)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.4s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.4s"/></g><g transform="translate(562 106)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.5s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.5s"/></g><g transform="translate(799 100)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-.9s"/><circle cy="17" r="5.5" class="bulb" style="--d:-.9s"/></g><g transform="translate(1037 104)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2s"/></g><g transform="translate(1282 61)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-3.1s"/><circle cy="17" r="5.5" class="bulb" style="--d:-3.1s"/></g></g>
-    <g fill="#e45645"><g transform="translate(158 61)"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-.8s"/><circle cy="17" r="5.5" class="bulb" style="--d:-.8s"/></g><g transform="translate(403 104)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.1s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.1s"/></g><g transform="translate(641 100)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-.4s"/><circle cy="17" r="5.5" class="bulb" style="--d:-.4s"/></g><g transform="translate(878 106)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.7s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.7s"/></g><g transform="translate(1123 94)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.8s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.8s"/></g></g>
-    <g fill="#4ac6c4"><g transform="translate(238 80)"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.1s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.1s"/></g><g transform="translate(482 108)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.6s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.6s"/></g><g transform="translate(720 88)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.5s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.5s"/></g><g transform="translate(958 108)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-.1s"/><circle cy="17" r="5.5" class="bulb" style="--d:-.1s"/></g><g transform="translate(1202 80)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.3s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.3s"/></g><g transform="translate(1361 37)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-3.4s"/><circle cy="17" r="5.5" class="bulb" style="--d:-3.4s"/></g></g>
+    <g><g transform="translate(79 42.7)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-0.2s"/><circle cy="17" r="5.5" class="bulb" style="--d:-0.2s"/></g><g transform="translate(317 96.0)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.85s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.85s"/></g><g transform="translate(562 106.6)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-3.5s"/><circle cy="17" r="5.5" class="bulb" style="--d:-3.5s"/></g><g transform="translate(798 75.3)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-5.15s"/><circle cy="17" r="5.5" class="bulb" style="--d:-5.15s"/></g><g transform="translate(1037 42.0)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-6.8s"/><circle cy="17" r="5.5" class="bulb" style="--d:-6.8s"/></g><g transform="translate(1282 18.8)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-8.45s"/><circle cy="17" r="5.5" class="bulb" style="--d:-8.45s"/></g></g>
+    <g><g transform="translate(158 64.9)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-0.75s"/><circle cy="17" r="5.5" class="bulb" style="--d:-0.75s"/></g><g transform="translate(403 104.9)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.4s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.4s"/></g><g transform="translate(641 100.1)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-4.05s"/><circle cy="17" r="5.5" class="bulb" style="--d:-4.05s"/></g><g transform="translate(878 63.0)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-5.7s"/><circle cy="17" r="5.5" class="bulb" style="--d:-5.7s"/></g><g transform="translate(1123 32.6)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-7.35s"/><circle cy="17" r="5.5" class="bulb" style="--d:-7.35s"/></g><g transform="translate(1361 13.6)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-9.0s"/><circle cy="17" r="5.5" class="bulb" style="--d:-9.0s"/></g></g>
+    <g><g transform="translate(238 82.8)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-1.3s"/><circle cy="17" r="5.5" class="bulb" style="--d:-1.3s"/></g><g transform="translate(482 108.2)" fill="#e45645"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-2.95s"/><circle cy="17" r="5.5" class="bulb" style="--d:-2.95s"/></g><g transform="translate(720 88.6)" fill="#ffca46"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-4.6s"/><circle cy="17" r="5.5" class="bulb" style="--d:-4.6s"/></g><g transform="translate(958 51.8)" fill="#fff3dc"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-6.25s"/><circle cy="17" r="5.5" class="bulb" style="--d:-6.25s"/></g><g transform="translate(1202 25.2)" fill="#4ac6c4"><line y1="0" y2="10" stroke="#9bb9bd" stroke-opacity=".45" stroke-width="2"/><circle cy="17" r="10" opacity=".16" class="bulb" style="--d:-7.9s"/><circle cy="17" r="5.5" class="bulb" style="--d:-7.9s"/></g></g>
   </svg>
 </div>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -527,7 +537,7 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
         </div>
         <div class="ticket-main">
           <div class="ticket-count">
-            <b id="ticketTotal">03</b>
+            <b id="ticketTotal">04</b>
             <span class="zh-only">款游戏<br>已就位</span>
             <span class="en-only" hidden>games<br>ready</span>
           </div>
@@ -543,7 +553,7 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
     </section>
 
     <noscript>
-      <p class="noscript">当前浏览器未启用 JavaScript，游戏卡片无法自动生成。可直接打开：<a href="Antler-Ring-Toss-CN.html">鹿角套圈圈</a> · <a href="straw_cup_game_zh.html">吸管插杯游戏</a> · <a href="pick_cup_game_zh.html">捡杯杯</a></p>
+      <p class="noscript">当前浏览器未启用 JavaScript，游戏卡片无法自动生成。可直接打开：<a href="Antler-Ring-Toss-CN.html">鹿角套圈圈</a> · <a href="straw_cup_game_zh.html">吸管插杯游戏</a> · <a href="pick_cup_game_zh.html">捡杯杯</a> · <a href="u_shape_rps_zh.html">U形石头剪刀布</a></p>
     </noscript>
 
     <!-- ===== 游戏列表 ===== -->
@@ -554,7 +564,7 @@ html[data-lang="en"] .play-btn{font-size:13.5px;letter-spacing:.02em}
             <span class="zh-only">挑一款，直接开场</span>
             <span class="en-only" hidden>Choose your game</span>
           </h2>
-          <span class="count-pill" id="gameCount">2 款游戏</span>
+          <span class="count-pill" id="gameCount">4 款游戏</span>
         </div>
       </div>
 
@@ -707,6 +717,42 @@ const GAMES = [
     accentInk: '#9a4a10',
     dot: '#f2a019',
     artBg: '#34347a'
+  },
+  {
+    id: 'urps',
+    art: 'urps',
+    href: {
+      zh: 'u_shape_rps_zh.html',
+      en: 'u_shape_rps_en.html'
+    },
+    title: {
+      zh: 'U形石头剪刀布',
+      en: 'U-Shape Rock-Paper-Scissors'
+    },
+    kicker: {
+      zh: 'U 型赛道 · 逐格跳 · 相遇猜拳',
+      en: 'Hop · Play RPS · Pass'
+    },
+    hook: {
+      zh: '赢了才能越过对手！',
+      en: 'Win the RPS to pass!'
+    },
+    desc: {
+      zh: '两队站在 U 型赛道两端，排好顺序听哨出发。每踩到一个标记点都要完成立定跳远或单脚跳；和对手在相邻格子相遇就停下猜拳——赢的越过继续前进，输的退出赛道排到队尾。先到终点再返回起点，或限时前进最远的一队获胜。',
+      en: 'Two teams line up at opposite ends of a U-shaped track and start on the whistle. Every marked tile needs a standing long jump or a one-leg hop. Meet a rival on adjacent tiles? Stop and play rock-paper-scissors: the winner hops on past them, the loser goes to the back of the line. First team back at its start — or farthest when time runs out — wins.'
+    },
+    badges: {
+      zh: ['2 队 · U 型赛道', '逐格跳 · 相遇猜拳', '先返回起点者胜'],
+      en: ['2 teams · U track', 'Hop + play RPS', 'First back wins']
+    },
+    sticker: {
+      zh: '接力猜拳',
+      en: 'RPS RELAY'
+    },
+    accent: '#2b7fc4',
+    accentInk: '#1c5f99',
+    dot: '#4fa3e6',
+    artBg: '#58a9e3'
   }
 ];
 
@@ -1077,6 +1123,218 @@ const ART = {
     </g>
   </svg>`,
 
+  /* U形石头剪刀布：明亮天蓝天空、彩色 U 型格贴赛道、红蓝小选手相遇猜拳 */
+  urps: () => `
+  <svg class="scene" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="u-bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b2e5ff"/><stop offset=".52" stop-color="#74c3f0"/><stop offset="1" stop-color="#4b9fdd"/>
+      </linearGradient>
+      <radialGradient id="u-glow" cx="50%" cy="38%" r="55%">
+        <stop offset="0" stop-color="#fff6cf" stop-opacity=".62"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="u-spot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="280" fill="url(#u-bg)"/>
+    <rect width="640" height="280" fill="url(#u-glow)"/>
+    <path d="M318 -8 H382 L470 286 H236Z" fill="url(#u-spot)"/>
+    <circle cx="319" cy="170" r="122" fill="#fff8ea" opacity=".14"/>
+    <!-- 云朵与雪点 -->
+    <g fill="#ffffff" opacity=".62">
+      <ellipse cx="82" cy="196" rx="34" ry="11"/><ellipse cx="102" cy="188" rx="20" ry="11"/>
+      <ellipse cx="556" cy="106" rx="30" ry="10"/><ellipse cx="538" cy="99" rx="17" ry="10"/>
+    </g>
+    <g fill="#ffffff" opacity=".78">
+      <circle cx="52" cy="116" r="2.2"/><circle cx="122" cy="34" r="1.8"/><circle cx="520" cy="34" r="2"/>
+      <circle cx="606" cy="140" r="1.9"/><circle cx="40" cy="226" r="1.7"/><circle cx="498" cy="210" r="1.8"/>
+    </g>
+    <!-- 雪花 -->
+    <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".92" transform="translate(70 66)">
+      <path d="M0 -13 V13 M-11.2 -6.5 L11.2 6.5 M-11.2 6.5 L11.2 -6.5"/><circle r="2.8" fill="#ffffff" stroke="none"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".85" transform="translate(510 88) scale(.78)">
+      <path d="M0 -13 V13 M-11.2 -6.5 L11.2 6.5 M-11.2 6.5 L11.2 -6.5"/><circle r="2.8" fill="#ffffff" stroke="none"/>
+    </g>
+    <!-- 星芒 -->
+    <g fill="#fff3b0">
+      <path d="M96 152 l2.6 7 7 2.6 -7 2.6 -2.6 7 -2.6 -7 -7 -2.6 7 -2.6z"/>
+      <path d="M500 154 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2z"/>
+      <path d="M138 62 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2z"/>
+    </g>
+
+    <!-- U 型彩色格贴赛道 -->
+    <g class="tile-bob tb1">
+      <rect x="151" y="43" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="148" y="39" width="54" height="54" rx="14" fill="#ff9aab" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="156" y="46" width="20" height="6" rx="3" fill="#ffffff" opacity=".45"/><circle cx="175" cy="66" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb2">
+      <rect x="151" y="97" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="148" y="93" width="54" height="54" rx="14" fill="#ffd166" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="156" y="100" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="175" cy="120" r="4.6" fill="#ffffff" opacity=".62"/>
+    </g>
+    <g class="tile-bob tb3">
+      <rect x="151" y="151" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="148" y="147" width="54" height="54" rx="14" fill="#8be3b0" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="156" y="154" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="175" cy="174" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb4">
+      <rect x="151" y="207" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="148" y="203" width="54" height="54" rx="14" fill="#ffb182" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="156" y="210" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="175" cy="230" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb5">
+      <rect x="219" y="207" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="216" y="203" width="54" height="54" rx="14" fill="#c8adff" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="224" y="210" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="243" cy="230" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb1">
+      <rect x="287" y="207" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="284" y="203" width="54" height="54" rx="14" fill="#ffd166" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="292" y="210" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="311" cy="230" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb2">
+      <rect x="355" y="207" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="352" y="203" width="54" height="54" rx="14" fill="#8ecbff" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="360" y="210" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="379" cy="230" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb3">
+      <rect x="423" y="207" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="420" y="203" width="54" height="54" rx="14" fill="#84e3db" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="428" y="210" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="447" cy="230" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb4">
+      <rect x="423" y="151" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="420" y="147" width="54" height="54" rx="14" fill="#c8adff" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="428" y="154" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="447" cy="174" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb5">
+      <rect x="423" y="97" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="420" y="93" width="54" height="54" rx="14" fill="#8be3b0" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="428" y="100" width="20" height="6" rx="3" fill="#ffffff" opacity=".5"/><circle cx="447" cy="120" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+    <g class="tile-bob tb1">
+      <rect x="423" y="43" width="54" height="54" rx="14" fill="#17314d" opacity=".22"/>
+      <rect x="420" y="39" width="54" height="54" rx="14" fill="#ff9aab" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="428" y="46" width="20" height="6" rx="3" fill="#ffffff" opacity=".45"/><circle cx="447" cy="66" r="4.6" fill="#ffffff" opacity=".6"/>
+    </g>
+
+    <!-- 红队小选手（站 311 号格） -->
+    <g transform="translate(120.2 95.8) scale(.6)">
+      <ellipse cx="318" cy="252" rx="36" ry="7" fill="#14303a" opacity=".24"/>
+      <path d="M301 214 V244 M335 214 V244" stroke="#14303a" stroke-width="15" stroke-linecap="round"/>
+      <path d="M301 214 V244 M335 214 V244" stroke="#2a4c62" stroke-width="9" stroke-linecap="round"/>
+      <rect x="284" y="240" width="27" height="15" rx="7" fill="#fff3df" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="325" y="240" width="27" height="15" rx="7" fill="#fff3df" stroke="#14303a" stroke-width="3.6"/>
+      <path d="M292 170 Q280 192 287 221 Q318 233 349 221 Q356 192 344 170 Q318 159 292 170Z" fill="#ef5345" stroke="#14303a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M300 199 H336 M302 211 H334" stroke="#ffb3a6" stroke-width="4" stroke-linecap="round"/>
+      <path d="M312 181 l6 10 6 -10 -6 -8z" fill="#fff6e3"/>
+      <path d="M293 182 Q274 200 272 224" fill="none" stroke="#14303a" stroke-width="17" stroke-linecap="round"/>
+      <path d="M293 182 Q274 200 272 224" fill="none" stroke="#ef5345" stroke-width="10.5" stroke-linecap="round"/>
+      <circle cx="272" cy="227" r="8.5" fill="#ffd2a2" stroke="#14303a" stroke-width="4"/>
+      <path d="M343 182 Q362 200 364 224" fill="none" stroke="#14303a" stroke-width="17" stroke-linecap="round"/>
+      <path d="M343 182 Q362 200 364 224" fill="none" stroke="#ef5345" stroke-width="10.5" stroke-linecap="round"/>
+      <circle cx="364" cy="227" r="8.5" fill="#ffd2a2" stroke="#14303a" stroke-width="4"/>
+      <circle cx="318" cy="138" r="27" fill="#ffd2a2" stroke="#14303a" stroke-width="5"/>
+      <path d="M292 128 C292 105 304 96 318 96 C332 96 344 105 344 128Z" fill="#e8483c" stroke="#14303a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M306 123 Q307 108 311 100 M318 122 V98 M330 123 Q329 108 325 100" fill="none" stroke="#ff9d90" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="289" y="122" width="58" height="12" rx="6" fill="#fff6e3" stroke="#14303a" stroke-width="4"/>
+      <circle cx="318" cy="92" r="7.5" fill="#fff6e3" stroke="#14303a" stroke-width="4"/>
+      <path d="M304 143 Q309 137 314 143 M322 143 Q327 137 332 143" fill="none" stroke="#14303a" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M309 150 Q318 149 327 150 Q325 160 318 160 Q311 160 309 150Z" fill="#8c3a34" stroke="#14303a" stroke-width="3"/>
+      <ellipse cx="318" cy="157" rx="3.4" ry="2.2" fill="#ff9a8c"/>
+      <circle cx="299" cy="150" r="4.6" fill="#f47c6a" opacity=".55"/><circle cx="337" cy="150" r="4.6" fill="#f47c6a" opacity=".55"/>
+    </g>
+    <!-- 蓝队小选手（站 379 号格） -->
+    <g transform="translate(188.2 95.8) scale(.6)">
+      <ellipse cx="318" cy="252" rx="36" ry="7" fill="#14303a" opacity=".24"/>
+      <path d="M301 214 V244 M335 214 V244" stroke="#14303a" stroke-width="15" stroke-linecap="round"/>
+      <path d="M301 214 V244 M335 214 V244" stroke="#2a4c62" stroke-width="9" stroke-linecap="round"/>
+      <rect x="284" y="240" width="27" height="15" rx="7" fill="#fff3df" stroke="#14303a" stroke-width="3.6"/>
+      <rect x="325" y="240" width="27" height="15" rx="7" fill="#fff3df" stroke="#14303a" stroke-width="3.6"/>
+      <path d="M292 170 Q280 192 287 221 Q318 233 349 221 Q356 192 344 170 Q318 159 292 170Z" fill="#3b8fe0" stroke="#14303a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M300 199 H336 M302 211 H334" stroke="#a9d8ff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M312 181 l6 10 6 -10 -6 -8z" fill="#fff6e3"/>
+      <path d="M293 182 Q274 200 272 224" fill="none" stroke="#14303a" stroke-width="17" stroke-linecap="round"/>
+      <path d="M293 182 Q274 200 272 224" fill="none" stroke="#3b8fe0" stroke-width="10.5" stroke-linecap="round"/>
+      <circle cx="272" cy="227" r="8.5" fill="#ffd2a2" stroke="#14303a" stroke-width="4"/>
+      <path d="M343 182 Q362 200 364 224" fill="none" stroke="#14303a" stroke-width="17" stroke-linecap="round"/>
+      <path d="M343 182 Q362 200 364 224" fill="none" stroke="#3b8fe0" stroke-width="10.5" stroke-linecap="round"/>
+      <circle cx="364" cy="227" r="8.5" fill="#ffd2a2" stroke="#14303a" stroke-width="4"/>
+      <circle cx="318" cy="138" r="27" fill="#ffd2a2" stroke="#14303a" stroke-width="5"/>
+      <path d="M292 128 C292 105 304 96 318 96 C332 96 344 105 344 128Z" fill="#2f7fd2" stroke="#14303a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M306 123 Q307 108 311 100 M318 122 V98 M330 123 Q329 108 325 100" fill="none" stroke="#8fc9ff" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="289" y="122" width="58" height="12" rx="6" fill="#fff6e3" stroke="#14303a" stroke-width="4"/>
+      <circle cx="318" cy="92" r="7.5" fill="#fff6e3" stroke="#14303a" stroke-width="4"/>
+      <path d="M304 143 Q309 137 314 143 M322 143 Q327 137 332 143" fill="none" stroke="#14303a" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M309 150 Q318 149 327 150 Q325 160 318 160 Q311 160 309 150Z" fill="#8c3a34" stroke="#14303a" stroke-width="3"/>
+      <ellipse cx="318" cy="157" rx="3.4" ry="2.2" fill="#ff9a8c"/>
+      <circle cx="299" cy="150" r="4.6" fill="#f47c6a" opacity=".55"/><circle cx="337" cy="150" r="4.6" fill="#f47c6a" opacity=".55"/>
+    </g>
+
+    <!-- 猜拳手势徽章：红出石头、蓝出剪刀 -->
+    <g>
+      <circle cx="300" cy="106" r="27" fill="#fffaf0" stroke="#ef5345" stroke-width="5.5"/>
+      <circle cx="300" cy="106" r="21" fill="none" stroke="#14303a" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".5"/>
+      <rect x="288" y="96" width="24" height="21" rx="9" fill="#ffd2a2" stroke="#14303a" stroke-width="3.4"/>
+      <path d="M295 100 V109 M301 99 V109 M307 100 V108" stroke="#14303a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path d="M288 108 Q282 106 283 112 Q284 117 291 116" fill="#ffd2a2" stroke="#14303a" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+    <g>
+      <circle cx="389" cy="106" r="27" fill="#fffaf0" stroke="#3b8fe0" stroke-width="5.5"/>
+      <circle cx="389" cy="106" r="21" fill="none" stroke="#14303a" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".5"/>
+      <circle cx="389" cy="116" r="7.5" fill="#ffd2a2" stroke="#14303a" stroke-width="3.2"/>
+      <path d="M386 114 L379 93 M392 114 L399 93" stroke="#14303a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M386 114 L379 93 M392 114 L399 93" stroke="#ffd2a2" stroke-width="4.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- VS 徽章 -->
+    <g class="vs-pop">
+      <circle cx="345" cy="197" r="16.5" fill="#ffca46" stroke="#14303a" stroke-width="4"/>
+      <text x="345" y="202.5" font-family="Fredoka, 'Arial Rounded MT Bold', sans-serif" font-weight="700" font-size="14" fill="#14303a" text-anchor="middle">VS</text>
+    </g>
+
+    <!-- 顶部口令气泡 -->
+    <g>
+      <path d="M310 54 L330 54 L320 78 Z" fill="#ffca46" stroke="#14303a" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="260" y="18" width="120" height="44" rx="17" fill="#ffca46" stroke="#14303a" stroke-width="4.2"/>
+      <text x="320" y="47" font-family="Fredoka, 'Arial Rounded MT Bold', sans-serif" font-weight="700" font-size="23" letter-spacing="1" fill="#14303a" text-anchor="middle">RPS!</text>
+    </g>
+
+    <!-- 圣诞树（右侧） -->
+    <g transform="translate(556 252) scale(.62)">
+      <ellipse cx="0" cy="4" rx="48" ry="8" fill="#17314d" opacity=".25"/>
+      <rect x="-9" y="-24" width="18" height="28" rx="4" fill="#a2653a" stroke="#14303a" stroke-width="4"/>
+      <path d="M0 -100 L-44 -46 Q-48 -38 -39 -38 H39 Q48 -38 44 -46Z" fill="#2e9e6b" stroke="#14303a" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M0 -136 L-36 -84 Q-40 -76 -31 -76 H31 Q40 -76 36 -84Z" fill="#35aa76" stroke="#14303a" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M0 -170 L-28 -122 Q-32 -114 -23 -114 H23 Q32 -114 28 -122Z" fill="#2e9e6b" stroke="#14303a" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M-42 -42 Q-22 -36 0 -42 Q22 -36 42 -42" fill="none" stroke="#fff8ea" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-34 -80 Q-18 -74 0 -80 Q18 -74 34 -80" fill="none" stroke="#fff8ea" stroke-width="6.4" stroke-linecap="round"/>
+      <path d="M-26 -118 Q-14 -113 0 -118 Q14 -113 26 -118" fill="none" stroke="#fff8ea" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#14303a" stroke-width="3">
+        <circle cx="-16" cy="-56" r="6" fill="#ffca46"/><circle cx="16" cy="-60" r="6" fill="#ef5345"/>
+        <circle cx="-11" cy="-94" r="5.4" fill="#ef5345"/><circle cx="12" cy="-96" r="5.4" fill="#59c9f0"/>
+        <circle cx="0" cy="-128" r="5" fill="#ffca46"/>
+      </g>
+      <path d="M0 -186 L5.6 -173 L19 -171.6 L9 -162.6 L11.6 -149.4 L0 -156.4 L-11.6 -149.4 L-9 -162.6 L-19 -171.6 L-5.6 -173Z" fill="#ffca46" stroke="#14303a" stroke-width="3.6" stroke-linejoin="round"/>
+    </g>
+
+    <!-- 雪地、小礼物、冬青 -->
+    <path d="M0 250 Q 100 238 190 246 T 390 244 T 560 236 T 640 242 V280 H0Z" fill="#fff8ea"/>
+    <g transform="translate(82 268) rotate(-4) scale(.68)">
+      <rect x="-19" y="-24" width="38" height="24" rx="4" fill="#ef5345" stroke="#14303a" stroke-width="3.4"/>
+      <rect x="-22" y="-31" width="44" height="11" rx="3.5" fill="#ef5345" stroke="#14303a" stroke-width="3.4"/>
+      <rect x="-4" y="-31" width="8" height="31" fill="#ffcf5a"/>
+      <path d="M0 -32 C2 -46 16 -45 12 -36 Q9 -31 0 -32 M0 -32 C-2 -46 -16 -45 -12 -36 Q-9 -31 0 -32" fill="#ffcf5a" stroke="#14303a" stroke-width="2.6"/>
+    </g>
+    <g transform="translate(592 266) scale(.78)">
+      <path d="M0 0 Q-2 -10 4 -16 Q10 -10 21 -18 Q18 -9 23 -4 Q14 -4 12 2 Q6 -1 0 0 M0 0 Q2 -10 -4 -16 Q-10 -10 -21 -18 Q-18 -9 -23 -4 Q-14 -4 -12 2 Q-6 -1 0 0" fill="#1a8558" stroke="#174435" stroke-width="2.6"/>
+      <g fill="#ed3b31" stroke="#7c2629" stroke-width="2"><circle cx="-4" cy="2" r="4.6"/><circle cx="5" cy="2" r="4.6"/><circle cx="1" cy="8" r="4.4"/></g>
+    </g>
+  </svg>`,
+
   /* 兜底插画：新增游戏没填 art 时使用 */
   fallback: () => `
   <svg class="scene" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -1097,14 +1355,14 @@ const ART = {
 const TEXT = {
   zh: {
     docTitle: '派对游戏厅 · 今晚玩什么？',
-    docDesc: '派对游戏厅：集合鹿角套圈圈、吸管插杯游戏、捡杯杯等派对游戏的规则动画与玩法讲解，点开卡片直接开场。',
+    docDesc: '派对游戏厅：集合鹿角套圈圈、吸管插杯游戏、捡杯杯、U形石头剪刀布等派对游戏的规则动画与玩法讲解，点开卡片直接开场。',
     cta: '进入游戏',
     cardUnit: (n) => `${n} 款游戏`,
     count: (n) => `${n} 款游戏`
   },
   en: {
     docTitle: 'Party Arcade · Pick your game',
-    docDesc: 'Party Arcade — animated rules and how-tos for Antler Ring Toss, Straw-in-the-Cup Relay, Cup Tap Relay and more. Pick a card and start the fun.',
+    docDesc: 'Party Arcade — animated rules and how-tos for Antler Ring Toss, Straw-in-the-Cup Relay, Cup Tap Relay, U-Shape Rock-Paper-Scissors and more. Pick a card and start the fun.',
     cta: 'Open game',
     cardUnit: (n) => `${n} ${n === 1 ? 'game' : 'games'}`,
     count: (n) => `${n} ${n === 1 ? 'game' : 'games'}`
@@ -1180,7 +1438,7 @@ function renderGames() {
   count.textContent = TEXT[lang].count(n);
 
   if (list) {
-    const shown = GAMES.slice(0, 3);
+    const shown = GAMES.slice(0, 4);
     const rows = shown.map((game, i) => `
       <li>
         <i style="--dot:${game.dot || game.accent || '#d94334'}" aria-hidden="true"></i>
@@ -1271,15 +1529,15 @@ if (grid && finePointer && !reduceMotion) {
   let W = 0, H = 0, flakes = [], raf = 0;
 
   function makeFlakes() {
-    const count = Math.round(Math.min(64, Math.max(24, W / 24)));
+    const count = Math.round(Math.min(84, Math.max(32, W / 20)));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 1.9 + 0.8,
-      vy: Math.random() * 0.32 + 0.12,
-      drift: Math.random() * 0.5 + 0.25,
+      r: Math.random() * 2.2 + 1.1,
+      vy: Math.random() * 0.36 + 0.14,
+      drift: Math.random() * 0.55 + 0.25,
       phase: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.36 + 0.16
+      alpha: Math.random() * 0.4 + 0.26
     }));
   }
 
@@ -1290,7 +1548,7 @@ if (grid && finePointer && !reduceMotion) {
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     makeFlakes();
-    if (reduceMotion) draw(0, false);
+    draw(0, false);
   }
 
   function draw(time, advance = true) {
@@ -1317,7 +1575,7 @@ if (grid && finePointer && !reduceMotion) {
 
   resize();
   window.addEventListener('resize', resize, { passive: true });
-  if (!reduceMotion) raf = requestAnimationFrame(loop);
+  raf = requestAnimationFrame(loop);
 })();
 
 /* ============================================================
